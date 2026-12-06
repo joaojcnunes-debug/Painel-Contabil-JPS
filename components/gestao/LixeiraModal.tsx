@@ -124,7 +124,7 @@ export default function LixeiraModal({
                 : [i.n_subtarefas > 0 && `${i.n_subtarefas} subtarefa(s)`, i.n_comentarios > 0 && `${i.n_comentarios} comentário(s)`, i.n_anexos > 0 && `${i.n_anexos} anexo(s)`].filter(Boolean);
               return (
                 <li key={i.id} className="flex items-start gap-3 border-t border-gray-100 px-4 py-3 first:border-t-0">
-                  <span className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg ${i.tipo === "quadro" ? "bg-blue-50 text-blue-600" : "bg-marca-light text-marca-primary"}`}
+                  <span className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg ${i.tipo === "quadro" ? "bg-amber-50 text-amber-700" : "bg-marca-light text-marca-primary"}`}
                     title={i.tipo === "quadro" ? "Lista" : "Cartão"}>
                     {i.tipo === "quadro" ? <KanbanSquare className="size-4" /> : <SquareCheckBig className="size-4" />}
                   </span>

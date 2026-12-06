@@ -18,6 +18,9 @@
  */
 export const REGIAO_PRODUTOS_LIGADO = false;
 
+/** Painel Contábil: os gatilhos e receitas de SST (inspeção, documento, extintor) são do JCN e ficam DESLIGADOS. */
+export const RECURSOS_SST_LIGADO = false;
+
 /** Campo "Produtos" do Comercial — o mesmo `CAMPO_PRODUTOS_ID` do importador (o teste confere). */
 export const CAMPO_PRODUTOS_ID = "eb5d9daf-9b81-4903-bfd5-4fea654225e7";
 

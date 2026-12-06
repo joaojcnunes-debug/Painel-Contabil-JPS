@@ -3,6 +3,8 @@
 // Regras puras: recebem a regra e os nomes (etapas, quadros, campos, modelos, pessoas) e devolvem texto.
 // Nada aqui decide se a regra roda — isso é do motor (gestao_automacao_run / gestao_automacao_cond_teste).
 
+import { RECURSOS_SST_LIGADO } from "@/lib/gestao/regiao-produtos";
+
 export interface GatilhoInfo { value: string; label: string; grupo: string }
 
 /** Gatilhos do "Quando". Os de subtarefa (11/11) espelham os de Tarefa, Pessoas e Datas, disparando pela subtarefa. */
@@ -37,7 +39,7 @@ export const GATILHOS: GatilhoInfo[] = [
   { value: "sst_inspecao_concluida", label: "Quando uma inspeção é concluída (1ª vez)", grupo: "SST" },
   { value: "sst_documento_concluido", label: "Quando um documento é concluído (1ª vez)", grupo: "SST" },
   { value: "sst_vencimento", label: "Quando um documento ou extintor vai vencer", grupo: "SST" },
-];
+].filter((g) => RECURSOS_SST_LIGADO || g.grupo !== "SST"); // Painel: SST é do JCN
 export const GRUPOS_GATILHO = [...new Set(GATILHOS.map((g) => g.grupo))];
 
 /** Gatilhos que pedem "quantos dias antes" (0 = no dia). */

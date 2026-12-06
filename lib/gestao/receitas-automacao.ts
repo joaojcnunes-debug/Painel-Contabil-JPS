@@ -4,7 +4,7 @@
 // Puro (sem React): testado em receitas-automacao.test.ts.
 
 import type { AcaoAutomacao, CondicaoAutomacao, GatilhoAutomacao } from "@/lib/hooks/useGestao";
-import { CAMPO_PRODUTOS_ID } from "@/lib/gestao/regiao-produtos";
+import { CAMPO_PRODUTOS_ID, RECURSOS_SST_LIGADO } from "@/lib/gestao/regiao-produtos";
 
 export interface StatusMin { slug: string; nome: string; tipo?: string | null; ordem?: number }
 
@@ -201,5 +201,5 @@ export function receitasDoQuadro(statuses: readonly StatusMin[], opts: { temProd
       ],
     },
   ];
-  return lista.filter((r): r is Receita => !!r);
+  return lista.filter((r): r is Receita => !!r && (RECURSOS_SST_LIGADO || !r.id.startsWith("sst-")));
 }

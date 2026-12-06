@@ -5,7 +5,7 @@ import { DICAS_GESTAO_AUTOMACAO } from "@/lib/dicas/gestao";
 import { X } from "lucide-react";
 import UsuarioCombobox from "@/components/gestao/UsuarioCombobox";
 import ListaSuspensaMultipla from "@/components/gestao/ListaSuspensaMultipla";
-import { CAMPO_PRODUTOS_ID } from "@/lib/gestao/regiao-produtos";
+import { CAMPO_PRODUTOS_ID, REGIAO_PRODUTOS_LIGADO } from "@/lib/gestao/regiao-produtos";
 import { responsaveisDaAcao, rotuloPrimeiraEtapa } from "@/lib/gestao/automacao-descricao";
 import {
   PRIORIDADES, useStatusQuadro,
@@ -38,7 +38,7 @@ export const ACOES: { value: string; label: string; sub?: string }[] = [
   { value: "criar_tarefa_quadro", label: "Criar tarefa em outro quadro" },
   { value: "duplicar_tarefa", label: "Duplicar a tarefa", sub: "Duplicar a subtarefa (vira tarefa)" },
   { value: "aguardar", label: "Aguardar (o resto roda depois)" },
-];
+].filter((a) => REGIAO_PRODUTOS_LIGADO || a.value !== "criar_subtarefas_produtos"); // Painel: Produtos é do JCN
 
 /** Ações que não fazem sentido em cada subtarefa (o motor também recusa): esperar, criar subtarefa dentro de subtarefa
  *  e mover para outro quadro (a subtarefa acompanha o quadro do cartão). */
@@ -314,7 +314,7 @@ export default function AutomacaoAcaoEditor({
           <>
             <select value={acao.id_quadro_destino ?? ""} disabled={disabled} onChange={(e) => onChange({ id_quadro_destino: e.target.value || undefined, status_destino: undefined })} className={sel}>
               <option value="">quadro destino…</option>
-              {acao.tipo === "criar_tarefa_quadro" && <option value={QUADRO_DA_UNIDADE}>Quadro da unidade (etiqueta da cidade)</option>}
+              {acao.tipo === "criar_tarefa_quadro" && REGIAO_PRODUTOS_LIGADO && <option value={QUADRO_DA_UNIDADE}>Quadro da unidade (etiqueta da cidade)</option>}
               {(acao.tipo === "mover_tarefa_quadro" ? outrosQuadros : quadros).map((q) => <option key={q.id_quadro} value={q.id_quadro}>{q.nome}</option>)}
             </select>
             <EtapaDestino
@@ -339,7 +339,7 @@ export default function AutomacaoAcaoEditor({
                 onChange({ etiquetas: lista.length ? lista : undefined });
               }}
               placeholder="etiquetas do cartão novo (vírgula)"
-              title="Etiquetas que o cartão novo recebe, além das copiadas. Ex.: Empresa nova"
+              title="Etiquetas que o cartão novo recebe, além das copiadas. Ex.: Cliente novo"
               className={`${sel} min-w-[12rem]`}
             />
             <label className="inline-flex items-center gap-1 text-xs text-gray-500">

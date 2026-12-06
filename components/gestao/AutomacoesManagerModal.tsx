@@ -15,7 +15,7 @@ import { AgendaEditor, ModeloTarefaEditor, ParadaEditor } from "@/components/ges
 import { acoesDaRegra, regraCompleta, GATILHOS_SST } from "@/lib/gestao/automacao-completa";
 
 import { receitasDoQuadro } from "@/lib/gestao/receitas-automacao";
-import { CAMPO_PRODUTOS_ID } from "@/lib/gestao/regiao-produtos";
+import { CAMPO_PRODUTOS_ID, REGIAO_PRODUTOS_LIGADO } from "@/lib/gestao/regiao-produtos";
 import { GATILHOS, GRUPOS_GATILHO, DIAS_PADRAO, descreverAcao, descreverRegra, ehGatilhoSubtarefa } from "@/lib/gestao/automacao-descricao";
 import { nomesDoQuadro, useNomesAutomacao, useReordenarAutomacoes } from "@/lib/hooks/useAutomacoesTodas";
 import {
@@ -211,7 +211,9 @@ export default function AutomacoesManagerModal({
         </div>
       }>
       <div className="mb-3 flex gap-1 border-b border-gray-100">
-        {([["regras", "Regras", Workflow], ["produtos", "Funcionários por produto", UserCog], ["historico", "Histórico", History]] as const).map(([k, rot, Icone]) => (
+        {([["regras", "Regras", Workflow], ["produtos", "Funcionários por produto", UserCog], ["historico", "Histórico", History]] as const)
+          .filter(([k]) => REGIAO_PRODUTOS_LIGADO || k !== "produtos") // Painel: Produtos é do JCN
+          .map(([k, rot, Icone]) => (
           <button key={k} type="button" onClick={() => setAba(k)}
             className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-1.5 text-sm font-medium ${aba === k ? "border-marca-primary text-marca-primary" : "border-transparent text-gray-500 hover:text-gray-700"}`}>
             <Icone className="size-4" /> {rot}

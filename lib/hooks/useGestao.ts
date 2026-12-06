@@ -2057,6 +2057,9 @@ export function useSalvarTarefa() {
       // tempo da sidebar (prefixo pega a query montada da tarefa aberta) — antes só um comentário
       // invalidava, então movimentações/campos alterados não subiam até comentar.
       qc.invalidateQueries({ queryKey: ["gestao-tarefa-timeline"] });
+      // Automação "pedir aprovação" roda no banco ao mudar o status: sem isto a caixa de aprovação
+      // só aparecia na próxima busca (até 1 min). Etapa 4 do Painel Contábil.
+      qc.invalidateQueries({ queryKey: ["gestao-aprovacoes"] });
     },
     onError: (e, _t, ctx) => {
       for (const [chave, lista] of ctx?.antes ?? []) qc.setQueryData(chave, lista);   // o cartão volta
@@ -2080,6 +2083,7 @@ export function useMoverTarefa() {
       qc.invalidateQueries({ queryKey: ["gestao-tarefas"] });
       // G1: mover de coluna gera histórico (status) via trigger v216 → refazer a timeline.
       qc.invalidateQueries({ queryKey: ["gestao-tarefa-timeline"] });
+      qc.invalidateQueries({ queryKey: ["gestao-aprovacoes"] });   // automação pode pedir aprovação
     },
     onError: (e) => toast.error(mensagemErro(e, "Não foi possível mover a tarefa.")),
   });
@@ -2105,6 +2109,7 @@ export function useReordenar() {
       qc.invalidateQueries({ queryKey: ["gestao-tarefas"] });
       // G1: drag-and-drop muda status/ordem → histórico via trigger v216 → refazer a timeline.
       qc.invalidateQueries({ queryKey: ["gestao-tarefa-timeline"] });
+      qc.invalidateQueries({ queryKey: ["gestao-aprovacoes"] });   // automação pode pedir aprovação
     },
     onError: (e) => toast.error(mensagemErro(e, "Não foi possível reordenar.")),
   });

@@ -46,7 +46,7 @@ export function PreferenciasAvisoMenu() {
       >
         <span className="min-w-0 flex-1">
           <span className="block text-sm text-gray-700">No sistema</span>
-          <span className="block truncate text-xs text-gray-500">Bolinha na foto e lista de avisos</span>
+          <span className="block truncate text-xs text-gray-500">Sino e lista de avisos</span>
         </span>
         <ChaveVisual ligado={pref.painel} />
       </button>

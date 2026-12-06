@@ -165,11 +165,13 @@ const BASE: TopicoAjuda[] = [
     grupo: DIA,
     titulo: "Avisos e Caixa de entrada",
     blocos: [
-      { tipo: "p", texto: "Os avisos ficam na **sua foto**, no canto de cima: a bolinha vermelha conta os não lidos e **Notificações** abre a Caixa de entrada." },
+      { tipo: "p", texto: "Os avisos ficam no **sino**, no canto de cima: a bolinha vermelha conta os não lidos e o clique abre a Caixa de entrada (Notificações)." },
       { tipo: "lista", itens: [
         "Seções: **Aprovações pendentes**, **Comentários para você resolver**, **Não lidas**, **Precisam de atenção** (prazo em até 7 dias) e **Lidas**.",
         "**Marcar todas como lidas** e **Limpar notificações**.",
-        "No menu da foto, **No sistema** e **Por e-mail** ligam ou desligam os avisos. Com as duas desligadas, você não recebe aviso nenhum.",
+        "Clique no **seu nome**, ao lado do sino: **No sistema** e **Por e-mail** ligam ou desligam os avisos. Com as duas desligadas, você não recebe aviso nenhum.",
+        "**Por e-mail:** cada aviso chega também no seu e-mail em até uns 2 minutos, com o botão **Abrir no painel**, que abre a tarefa direto.",
+        "**Prazo de atendimento:** quando a 1ª resposta ou a resolução de uma tarefa está para vencer, o responsável é avisado (o sistema confere a cada 5 minutos).",
       ] },
       { tipo: "dica", texto: "Você recebe aviso de atribuição, mudança de status, comentário, menção, prazo do dia, aprovação e pedido de acesso (se for gestor). Quem fez a ação não é avisado." },
     ],
