@@ -10,6 +10,7 @@ import { Field, inputClass } from "@/components/ui/Field";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { gerarId } from "@/lib/utils";
 import { CertificadosCliente } from "./CertificadosCliente";
+import { SenhasGovBrCliente } from "./SenhasGovBrCliente";
 import type {
   AnexoSimplesDb,
   Cliente,
@@ -81,6 +82,7 @@ export function ClienteFormModal({ open, onClose, cliente }: Props) {
   const [obs, setObs] = useState("");
   // Janela do certificado aberta por cima: o Esc fecha só ela, não o cadastro do cliente
   const [janelaCert, setJanelaCert] = useState(false);
+  const [janelaGov, setJanelaGov] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -270,7 +272,7 @@ export function ClienteFormModal({ open, onClose, cliente }: Props) {
   return (
     <Modal
       open={open}
-      onClose={janelaCert ? () => {} : onClose}
+      onClose={janelaCert || janelaGov ? () => {} : onClose}
       title={isEdit ? "Editar cliente" : "Novo cliente"}
       size="xl"
       footer={
@@ -595,10 +597,13 @@ export function ClienteFormModal({ open, onClose, cliente }: Props) {
         {/* ─── Certificados e acessos (certificados digitais e procurações do cliente) ─── */}
         <Bloco titulo="Certificados e acessos">
           {isEdit && cliente ? (
-            <CertificadosCliente cliente={cliente} onJanelaAberta={setJanelaCert} />
+            <div className="space-y-5">
+              <CertificadosCliente cliente={cliente} onJanelaAberta={setJanelaCert} />
+              <SenhasGovBrCliente cliente={cliente} onJanelaAberta={setJanelaGov} />
+            </div>
           ) : (
             <p className="text-xs text-gray-500">
-              Salve o cliente primeiro: depois, ao abrir <b>Editar cliente</b>, você cadastra aqui os certificados digitais e procurações.
+              Salve o cliente primeiro: depois, ao abrir <b>Editar cliente</b>, você cadastra aqui os certificados digitais, procurações e senhas do gov.br.
             </p>
           )}
         </Bloco>
