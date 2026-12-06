@@ -32,6 +32,15 @@ export type Novidade = {
 /** Do mais novo para o mais antigo. */
 export const CATALOGO: Novidade[] = [
   {
+    id: "2026-12-06-arquivo-outro-mes",
+    data: "2026-12-06",
+    tipo: "melhoria",
+    titulo: "Aviso de arquivo de outro mês",
+    texto: "Quando o nome do arquivo diz um mês (ex.: \"Extrato 01-2026\") e os lançamentos dentro dele são de outro " +
+      "(ex.: dezembro/2025), aparece um aviso em vermelho ao abrir. Assim não se importa no Alterdata um mês no lugar do outro.",
+    onde: "Conciliador 2.0 › Conciliação",
+  },
+  {
     id: "2026-12-06-limpar-regras",
     data: "2026-12-06",
     tipo: "correcao",

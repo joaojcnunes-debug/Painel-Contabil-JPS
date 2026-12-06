@@ -24,6 +24,7 @@ import { aplicar, regraAprendida, regrasPedidas, type Regra } from "@/lib/concil
 import { memoria, type OpcoesLinha, type Rascunho } from "@/lib/conciliador2/rascunho";
 import { candidatos, descricaoDoDocumento, lerDocumento, type DocumentoLido } from "@/lib/conciliador2/documento";
 import { textoDoDocumento } from "@/lib/conciliador2/documentoArquivo";
+import { avisoMesDoNome } from "@/lib/conciliador2/periodoArquivo";
 
 const ORIGEM: Record<string, string> = { regra: "regra", manual: "manual", "": "PENDENTE" };
 
@@ -323,6 +324,9 @@ export default function PaginaConciliacao() {
       setMsg({ ok: false, texto: (e as Error).message });
       return;
     }
+    // nome diz um mês, lançamentos de outro (ex.: "Extrato 01-2026.ofx" com dezembro dentro): aviso no topo
+    const outroMes = avisoMesDoNome(f.name, novo.lancamentos.map((l) => l.data));
+    if (outroMes) novo.avisos.unshift(outroMes);
     const [pIni, pFim] = periodoSugerido(novo);
 
     // conta bancária e empresa já conhecidas (o OFX não traz o CNPJ; o PDF costuma trazer)
@@ -917,7 +921,9 @@ export default function PaginaConciliacao() {
           // o aviso do saldo do OFX some quando os dois saldos do período já foram informados
           .filter((a) => !(ext && ext.saldoInicial !== null && ext.saldoFinal !== null
             && (a.startsWith(AVISO_SALDO_OFX_FORA) || a.startsWith("O saldo do OFX é de"))))
-          .map((a) => <p key={a} className="rounded bg-amber-50 px-3 py-2 text-amber-900">{a}</p>)}
+          .map((a) => a.startsWith("ATENÇÃO")
+            ? <p key={a} className="rounded border border-red-300 bg-red-50 px-3 py-2 font-medium text-[var(--vermelho)]" data-testid="aviso-outro-mes">{a}</p>
+            : <p key={a} className="rounded bg-amber-50 px-3 py-2 text-amber-900">{a}</p>)}
         {msg && <p className={msg.ok ? "text-[var(--verde)]" : "text-[var(--vermelho)]"}>{msg.texto}</p>}
       </div>
 
