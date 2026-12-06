@@ -87,6 +87,7 @@ const ENTRIES_INTERNO: Entry[] = [
     items: [
       { href: "/lancamentos", label: "Lançamentos", icon: BookOpen },
       { href: "/conciliacao", label: "Conciliação", icon: Landmark },
+      { href: "/conciliador-2", label: "Conciliador 2.0", icon: Landmark },
       { href: "/apuracao", label: "Apuração", icon: Calculator },
       { href: "/nfe", label: "NF-e", icon: FileCode },
       { href: "/monitor-xmls", label: "Monitor de XMLs", icon: Activity },

@@ -86,6 +86,7 @@ const CARDS: HubCardCfg[] = [
   // ── Contábil ──
   { id: "lancamentos", href: "/lancamentos", title: "Lançamentos", description: "Escrituração, recorrentes, plano de contas, DRE e demonstrações", icon: <BookOpen className={ICONE} />, categoria: "contabil" },
   { id: "conciliacao", href: "/conciliacao", title: "Conciliação", description: "Extratos OFX/CSV com sugestão de lançamento", icon: <Landmark className={ICONE} />, categoria: "contabil" },
+  { id: "conciliador-2", href: "/conciliador-2/inicio", title: "Conciliador 2.0", description: "Extratos (OFX, PDF, Excel) com regras e arquivo do Alterdata; impostos do e-CAC", icon: <Landmark className={ICONE} />, categoria: "contabil", skipStats: true, staticLabel: "Regras · Alterdata · Impostos" },
   { id: "apuracao", href: "/apuracao", title: "Apuração (DAS)", description: "Simples Nacional pela RBT12 e anexo do cliente", icon: <Calculator className={ICONE} />, categoria: "contabil", skipStats: true, staticLabel: "Simples Nacional · RBT12" },
   { id: "nfe", href: "/nfe", title: "NF-e", description: "Importação de XMLs com lançamento automático", icon: <FileCode className={ICONE} />, categoria: "contabil" },
   { id: "monitor-xmls", href: "/monitor-xmls", title: "Monitor de XMLs", description: "NF-e baixadas da SEFAZ: manifestação e lançamento", icon: <Activity className={ICONE} />, categoria: "contabil" },

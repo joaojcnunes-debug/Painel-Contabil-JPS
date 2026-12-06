@@ -1,0 +1,110 @@
+/* Estilos do módulo Impostos → Alterdata. CSS Module: os nomes ganham um sufixo único na compilação,
+   então nada daqui vaza para o resto do Conciliador (e nada global é alterado). Prefixo imp- nos nomes. */
+
+.imp-raiz { display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+.imp-titulo { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.imp-titulo h1 { margin: 0; font-size: 20px; font-weight: 700; color: var(--marca); }
+.imp-titulo span { color: #64748b; font-size: 13px; }
+
+.imp-config { background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 10px 14px; }
+.imp-config summary { cursor: pointer; font-weight: 700; color: var(--marca); }
+.imp-config-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.imp-config-linha { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--borda); }
+.imp-dica { font-size: 11px; color: #64748b; margin-top: 6px; }
+
+.imp-rotulo { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 600; color: #475569; }
+.imp-input { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13px; background: #fff; }
+.imp-input:focus { outline: none; border-color: var(--azul); background: #fffde7; }
+
+.imp-btn { border: none; border-radius: 6px; padding: 7px 14px; font-weight: 600; font-size: 13px; cursor: pointer; color: #fff; background: var(--azul); }
+.imp-btn:hover { filter: brightness(0.92); }
+.imp-btn:disabled { opacity: 0.5; cursor: default; }
+.imp-btn-verde { background: var(--verde); }
+.imp-btn-roxo { background: #7c3aed; }
+.imp-btn-vermelho { background: #c0392b; }
+.imp-btn-claro { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+.imp-btn-grande { padding: 11px 22px; font-size: 15px; font-weight: 700; }
+
+.imp-empresa { background: #fff7ed; border: 1px solid #fdba74; color: #7c2d12; padding: 7px 12px; border-radius: 6px; text-align: center; }
+
+.imp-uploads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 900px) { .imp-uploads { grid-template-columns: 1fr; } }
+.imp-upload { border: 2px dashed #cbd5e1; border-radius: 8px; padding: 12px; text-align: center; cursor: pointer; transition: box-shadow 0.15s; }
+.imp-upload h4 { margin: 0 0 4px; font-size: 14px; color: #1e293b; }
+.imp-upload p { margin: 0 0 8px; font-size: 12px; color: #64748b; }
+.imp-upload input { display: none; }
+.imp-upload-relacao { border-color: #6366f1; background: #eef2ff; }
+.imp-upload-darf { border-color: #3b82f6; background: #eff6ff; }
+.imp-upload-fgts { border-color: #10b981; background: #ecfdf5; }
+.imp-upload-sobre { border-style: solid; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25); }
+.imp-ocupado .imp-upload { opacity: 0.5; pointer-events: none; }
+
+.imp-arquivos { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.imp-arquivos strong { font-size: 12px; color: #334155; margin-right: 4px; }
+.imp-chip { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 3px 11px; font-size: 12px; color: var(--marca); font-weight: 600; cursor: pointer; }
+.imp-chip:hover { background: var(--marca); color: #fff; border-color: var(--marca); }
+
+.imp-resumo { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 8px; background: #eef9f1; border: 1px solid #c3e6cb; border-radius: 8px; padding: 8px; text-align: center; }
+.imp-resumo div { font-size: 12px; color: #155724; }
+.imp-resumo strong { display: block; font-size: 16px; color: #0b2e13; }
+.imp-resumo .imp-mj { color: #92400e; }
+.imp-resumo-pend { cursor: pointer; }
+.imp-resumo-pend.imp-alerta strong { color: #c0392b; }
+
+.imp-filtros { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; font-size: 12px; }
+.imp-filtros-botoes { display: flex; gap: 6px; flex-wrap: wrap; }
+.imp-filtro { background: #fff; border: 1px solid #cbd5e1; color: #334155; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; }
+.imp-filtro-ativo { background: var(--marca); color: #fff; border-color: var(--marca); }
+.imp-filtro-pend { border-color: #e74c3c; color: #c0392b; }
+.imp-filtro-pend.imp-filtro-ativo { background: #c0392b; color: #fff; }
+.imp-legenda { flex-basis: 100%; font-size: 11px; color: #475569; border-top: 1px dashed #e2e8f0; padding-top: 6px; }
+
+.imp-tabela-caixa { overflow: auto; max-height: 560px; border: 1px solid var(--borda); border-radius: 6px; background: #fff; }
+.imp-tabela { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+.imp-tabela th { background: var(--marca); color: #fff; padding: 8px; position: sticky; top: 0; z-index: 2; font-weight: 600; }
+.imp-tabela td { padding: 5px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+.imp-tabela td input, .imp-tabela td select { width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 12px; background: #fff; }
+.imp-tabela td input:focus, .imp-tabela td select:focus { border-color: var(--marca); outline: none; background: #fffde7; }
+.imp-tabela tr:hover { background: #f9f9f9; }
+.imp-tabela .imp-vazio { text-align: center; color: #64748b; padding: 20px; font-style: italic; }
+.imp-linha-desmembrada { background: #f0f7ff; }
+.imp-linha-mj { background: #fff9e6; }
+.imp-linha-pendente { background: #fde8e8; }
+.imp-tabela select.imp-select-pendente { border: 2px solid #e74c3c; background: #fff5f5; font-weight: 700; color: #c0392b; }
+.imp-tabela input.imp-invalido { border: 2px solid #e74c3c; background: #fff5f5; }
+
+.imp-selo { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; margin: 0 3px 3px 0; }
+.imp-selo-principal { background: #dbeafe; color: #1e40af; }
+.imp-selo-mj { background: #fef3c7; color: #92400e; }
+.imp-selo-manual { background: #ede9fe; color: #5b21b6; }
+.imp-selo-ok { background: #dcfce7; color: #166534; }
+.imp-selo-aviso { background: #ffedd5; color: #9a3412; }
+.imp-selo-erro { background: #fee2e2; color: #991b1b; }
+.imp-selo-neutro { background: #e2e8f0; color: #334155; }
+.imp-motivo { display: block; font-size: 11px; color: #c0392b; font-weight: 600; margin-top: 3px; }
+.imp-dica-doc { display: block; font-size: 10px; color: #475569; margin-top: 2px; }
+.imp-dica-ok { color: #166534; }
+.imp-dica-erro { color: #991b1b; font-weight: 700; }
+.imp-dica-aviso { color: #9a3412; }
+
+.imp-acao { display: flex; gap: 4px; justify-content: center; }
+.imp-mini { border: none; border-radius: 4px; padding: 4px 7px; cursor: pointer; font-size: 11px; font-weight: 700; color: #fff; }
+.imp-mini-ver { background: #3b82f6; }
+.imp-mini-x { background: #e74c3c; }
+
+.imp-rodape { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.imp-nome { flex-grow: 1; min-width: 260px; }
+.imp-nome div { display: flex; align-items: center; gap: 4px; }
+.imp-nome input { flex-grow: 1; }
+
+.imp-status { text-align: center; font-weight: 600; font-size: 13px; color: #2980b9; white-space: pre-line; }
+.imp-status-erro { color: #c0392b; }
+.imp-status-ok { color: var(--verde); }
+
+.imp-fundo { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 9999; display: flex; justify-content: center; align-items: center; }
+.imp-janela { background: #fff; border-radius: 10px; box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3); max-width: 640px; width: 92%; overflow: hidden; }
+.imp-janela-topo { background: var(--marca); color: #fff; padding: 10px 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.imp-janela-corpo { padding: 14px 16px; white-space: pre-line; max-height: 60vh; overflow: auto; }
+.imp-janela-botoes { display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px 14px; }
+.imp-janela-pdf { width: 85%; max-width: none; height: 88%; display: flex; flex-direction: column; }
+.imp-janela-pdf iframe { flex: 1; border: none; background: #525659; }

@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { SenhasGovBr } from "@/components/integracoes/SenhasGovBr";
 import { useCertificadosDigitais } from "@/lib/hooks/useCertificadosDigitais";
 import { useUserStore } from "@/lib/store";
 import { formatCNPJ, formatCPF, formatDate } from "@/lib/utils";
@@ -269,6 +270,8 @@ export default function CertificadoDigitalPage() {
           )}
         </div>
       </div>
+
+      {user?.perfil === "Admin" && <SenhasGovBr certificados={certificados} />}
 
       <div className="text-[11px] text-gray-500 mt-4">
         Esta tela é só visualização agregada. Para criar/editar
