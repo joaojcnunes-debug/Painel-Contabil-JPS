@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { AcessoNegado, contextoDaSessao } from "@/lib/ia/contexto";
-import { conversar, type MensagemChat } from "@/lib/ia/claude";
+import { conversar, mensagemErroAPI, type MensagemChat } from "@/lib/ia/claude";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     }
     if (e instanceof Anthropic.APIError) {
       return NextResponse.json(
-        { ok: false, erro: `Erro na API do Claude (${e.status ?? "rede"}).` },
+        { ok: false, erro: mensagemErroAPI(e) },
         { status: 502 }
       );
     }

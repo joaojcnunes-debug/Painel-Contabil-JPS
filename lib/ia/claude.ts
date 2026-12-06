@@ -54,7 +54,19 @@ export function sistemaComContexto(ctx: ContextoIA, pagina?: string): Anthropic.
   ];
 }
 
-export type MensagemChat = { role: "user" | "assistant"; content: string };
+// Erro da API da Anthropic → texto para a tela, e o detalhe vai para o log da Vercel.
+export function mensagemErroAPI(e: InstanceType<typeof Anthropic.APIError>): string {
+  const corpo = e.error as { error?: { type?: string; message?: string } } | undefined;
+  const detalhe = corpo?.error?.message ?? e.message;
+  console.error("[ia] erro da API do Claude", e.status, corpo?.error?.type, detalhe);
+  if (/credit balance/i.test(detalhe)) {
+    return "A conta da Anthropic está sem saldo. Adicione créditos em platform.claude.com (Faturamento).";
+  }
+  if (e.status === 401) return "Chave da API do Claude inválida (ANTHROPIC_API_KEY na Vercel).";
+  return `Erro na API do Claude (${e.status ?? "rede"}): ${detalhe}`;
+}
+
+export type MensagemChat ={ role: "user" | "assistant"; content: string };
 
 export type RespostaChat = {
   texto: string;
