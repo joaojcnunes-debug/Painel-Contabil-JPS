@@ -71,6 +71,19 @@ export function compararPlano(atual: Conta[], nova: Conta[]): ComparacaoPlano {
   return r;
 }
 
+/** Contas de banco do plano: as analíticas dentro dos grupos (sintéticas) do Ativo Circulante cujo nome começa com
+ *  "Banco" (ex.: 1-1-02-02 BANCOS C/ MOVIMENTO). Sem classificação no plano ou sem esse grupo, devolve todas. */
+export function contasDeBanco(contas: Conta[]): Conta[] {
+  const classe = (c: Conta) => c.classificacao.trim().replace(/[.\-\s]+/g, ".");
+  const grupos = contas
+    .filter((c) => !c.analitica && classe(c).startsWith("1.1.") && norm(c.nome).startsWith("banco"))
+    .map((c) => `${classe(c)}.`);
+  const analiticas = contas.filter((c) => c.analitica);
+  if (!grupos.length) return analiticas;
+  const doBanco = analiticas.filter((c) => grupos.some((g) => classe(c).startsWith(g)));
+  return doBanco.length ? doBanco : analiticas;
+}
+
 export function rotulo(c: Conta): string {
   return `${c.codigo} - ${c.nome}${c.classificacao ? ` (${c.classificacao})` : ""}`;
 }

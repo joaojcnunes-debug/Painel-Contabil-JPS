@@ -2,7 +2,7 @@
 import * as XLSX from "xlsx";
 import { COLUNAS_EXPORT, LARGURAS_EXPORT, linhasExportacao, parseValorBr, type Lancamento } from "./motor";
 
-const FORMATO_REAIS = '"R$" #,##0.00';
+const FORMATO_REAIS = "0.00"; // número simples, sem separador de milhar (o Alterdata importa assim)
 
 /** Monta a planilha (abas DARF_DAS e FGTS; aba sem linhas não é criada). */
 export function montarPlanilha(lancamentos: Lancamento[]) {
@@ -11,7 +11,7 @@ export function montarPlanilha(lancamentos: Lancamento[]) {
   const adicionarAba = (rows: typeof darf, nome: string) => {
     if (!rows.length) return;
     const ws = XLSX.utils.json_to_sheet(rows, { header: [...COLUNAS_EXPORT] });
-    // Coluna Valor como número em moeda (R$), não como texto
+    // Coluna Valor como número (0.00, sem separador de milhar), não como texto
     const col = XLSX.utils.encode_col(COLUNAS_EXPORT.indexOf("Valor"));
     rows.forEach((_, i) => {
       const cel = ws[`${col}${i + 2}`];

@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import type { Conta } from "@/lib/conciliador2/plano";
 
 export const ID_LISTA_PLANO = "lista-plano-contas";
+/** Lista só com as contas do grupo de bancos (campo "Conta contábil do banco") */
+export const ID_LISTA_BANCOS = "lista-plano-bancos";
 
 /** Lista única (datalist) com as contas analíticas do plano: os campos de conta da página usam essa. */
-export function ListaPlano({ contas }: { contas: Conta[] }) {
+export function ListaPlano({ contas, id = ID_LISTA_PLANO }: { contas: Conta[]; id?: string }) {
   return (
-    <datalist id={ID_LISTA_PLANO}>
+    <datalist id={id}>
       {contas.filter((c) => c.analitica).map((c) => (
         <option key={c.codigo} value={`${c.codigo} - ${c.nome}`} />
       ))}
@@ -18,9 +20,11 @@ export function ListaPlano({ contas }: { contas: Conta[] }) {
 
 /** Campo de conta: busca pelo código ou nome na lista do plano; sem plano, vale o código digitado.
  *  Só confirma (onEscolher) ao sair do campo ou com Enter, para não classificar a cada letra. */
-export function CampoConta({ codigo, contas, onEscolher, placeholder, largura = "w-full", testId }: {
+export function CampoConta({ codigo, contas, onEscolher, placeholder, largura = "w-full", testId, lista = ID_LISTA_PLANO }: {
   codigo: string; contas: Map<string, Conta>; onEscolher: (codigo: string) => void; placeholder?: string;
   largura?: string; testId?: string;
+  /** datalist das sugestões (padrão: plano inteiro); a conta digitada continua valendo se estiver no plano */
+  lista?: string;
 }) {
   const rotulo = (c: string) => (c ? (contas.get(c) ? `${c} - ${contas.get(c)!.nome}` : c) : "");
   const [texto, setTexto] = useState(rotulo(codigo));
@@ -37,7 +41,7 @@ export function CampoConta({ codigo, contas, onEscolher, placeholder, largura = 
   }
 
   return (
-    <input className={`campo ${largura} ${codigo ? "" : "bg-amber-50"}`} list={ID_LISTA_PLANO} value={texto}
+    <input className={`campo ${largura} ${codigo ? "" : "bg-amber-50"}`} list={lista} value={texto}
       placeholder={placeholder ?? (contas.size ? "Buscar conta…" : "Código da conta")} data-testid={testId}
       onChange={(e) => setTexto(e.target.value)} onBlur={confirmar}
       onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />

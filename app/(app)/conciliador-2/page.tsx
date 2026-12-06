@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CampoConta, ListaPlano } from "@/components/conciliador2/CampoConta";
+import { CampoConta, ID_LISTA_BANCOS, ListaPlano } from "@/components/conciliador2/CampoConta";
 import { cnpjValido, consultarRazaoSocial, formatarCnpj, soDigitos } from "@/lib/conciliador2/cnpj";
 import { conferir, saldosAcumulados } from "@/lib/conciliador2/conferencia";
 import { dados, type ContaBancaria, type Empresa, type JaImportado, type TelaConciliacao } from "@/lib/conciliador2/dados";
@@ -11,14 +11,14 @@ import {
   novoLancamento, parseData,
   parseValor, periodoSugerido, rotuloConta, type Extrato, type Lancamento,
 } from "@/lib/conciliador2/modelos";
-import { ehOfx, lerOfx } from "@/lib/conciliador2/ofx";
+import { AVISO_SALDO_OFX_FORA, ehOfx, lerOfx } from "@/lib/conciliador2/ofx";
 import { lerTextoExtrato, temTexto } from "@/lib/conciliador2/pdf";
 import { lerExtratoDePlanilha, linhasDoCsv } from "@/lib/conciliador2/planilhaExtrato";
 import { ESCALAS, lerExtratoEscaneado, textoOcrDoPdf } from "@/lib/conciliador2/ocrTexto";
 import { textoDoPdf } from "@/lib/conciliador2/pdfTexto";
-import type { Conta } from "@/lib/conciliador2/plano";
+import { contasDeBanco, type Conta } from "@/lib/conciliador2/plano";
 import {
-  baixar, contasDoLancamento, gerarAlterdata, gerarExcelConferencia, historicoContabil, lerPlanilha,
+  baixar, contasDoLancamento, gerarAlterdata, historicoContabil, lerPlanilha,
 } from "@/lib/conciliador2/planilhas";
 import { aplicar, regraAprendida, type Regra } from "@/lib/conciliador2/regras";
 import { memoria, type OpcoesLinha, type Rascunho } from "@/lib/conciliador2/rascunho";
@@ -191,6 +191,7 @@ export default function PaginaConciliacao() {
   const [plano, setPlano] = useState<Conta[]>([]);
   const [regras, setRegras] = useState<Regra[]>([]);
   const mapaPlano = useMemo(() => new Map(plano.map((c) => [c.codigo, c])), [plano]);
+  const contasBanco = useMemo(() => contasDeBanco(plano), [plano]); // sugestões da "Conta contábil do banco"
   const regraPorId = useMemo(() => new Map(regras.filter((r) => r.id).map((r) => [r.id!, r])), [regras]);
 
   // conciliação aberta
@@ -414,20 +415,46 @@ export default function PaginaConciliacao() {
   async function classificar(l: Lancamento, codigo: string) {
     if (!ext) return;
     const op = opcoesDe(l);
+    l.contrapartida = codigo;
+    l.origem = codigo ? "manual" : "";
+    l.regraId = undefined;
+    const n = op.iguais ? copiarParaIguais(l) : 0;
+    mudou();
+    redesenhar();
+    if (n) setMsg({ ok: true, texto: `Conta aplicada também em ${n} lançamento(s) com o mesmo histórico.` });
+    if (op.lembrar && codigo) await aprender(l, op.soEmpresa);
+  }
+
+  /** Copia a conta e a descrição da linha para as outras do extrato com o mesmo histórico e o mesmo sentido
+   *  (menos as já classificadas à mão). Devolve quantas mudaram. */
+  function copiarParaIguais(l: Lancamento): number {
+    if (!ext) return 0;
     const chave = normalizarHistorico(l.historico);
-    const alvos = op.iguais
-      ? ext.lancamentos.filter((x) => x === l || (normalizarHistorico(x.historico) === chave && (x.valor > 0) === (l.valor > 0)
-        && x.origem !== "manual"))
-      : [l];
+    const alvos = ext.lancamentos.filter((x) => x !== l && normalizarHistorico(x.historico) === chave
+      && (x.valor > 0) === (l.valor > 0) && x.origem !== "manual");
     for (const x of alvos) {
-      x.contrapartida = codigo;
-      x.origem = codigo ? "manual" : "";
+      x.contrapartida = l.contrapartida;
+      x.origem = l.contrapartida ? "manual" : "";
       x.regraId = undefined;
       x.descricao = l.descricao;
     }
-    mudou();
-    redesenhar();
-    if (op.lembrar && codigo) await aprender(l, op.soEmpresa);
+    return alvos.length;
+  }
+
+  /** Marcar uma opção numa linha que JÁ tem conta faz a ação na hora (antes só valia ao escolher a conta depois). */
+  async function trocarOpcao(l: Lancamento, qual: keyof OpcoesLinha, valor: boolean) {
+    const op = { ...opcoesDe(l), [qual]: valor };
+    mudarOpcao(l, qual, valor);
+    if (!valor || !l.contrapartida) return;
+    if (qual === "iguais") {
+      const n = copiarParaIguais(l);
+      if (n) { mudou(); redesenhar(); }
+      setMsg({ ok: true, texto: n ? `Conta aplicada em ${n} lançamento(s) com o mesmo histórico.`
+        : "Não há outros lançamentos sem conta com o mesmo histórico neste extrato." });
+    } else if (qual === "lembrar" && await aprender(l, op.soEmpresa)) {
+      setMsg({ ok: true, texto: `Regra criada: "${l.historico}" vai para a conta ${l.contrapartida}` +
+        `${op.soEmpresa ? " (só nesta empresa)" : ""}. Ela vale nos próximos extratos.` });
+    }
   }
 
   /** Lê os documentos (um por vez, no navegador), acha o lançamento de cada um pelo valor e pela data e abre a janela
@@ -542,14 +569,17 @@ export default function PaginaConciliacao() {
     return empresaGravada.current;
   }
 
-  async function aprender(l: Lancamento, soEmpresa: boolean) {
+  /** Cria (ou atualiza) a regra a partir da linha. Devolve true se gravou. */
+  async function aprender(l: Lancamento, soEmpresa: boolean): Promise<boolean> {
     try {
       const r = regraAprendida(regras, l, soEmpresa ? await empresaDaRegra() : null);
-      if (!r) return;
+      if (!r) return false;
       await dados().salvarRegras([r]);
       setRegras(await dados().regras());
+      return true;
     } catch (e) {
       setMsg({ ok: false, texto: `Classificado, mas a regra não foi salva: ${(e as Error).message}` });
+      return false;
     }
   }
 
@@ -770,21 +800,13 @@ export default function PaginaConciliacao() {
     }
   }
 
-  async function gerarExcelArquivo() {
-    if (!contaveis) return;
-    await salvarCadastros().catch(() => null);
-    const v = { ...contaveis, empresa: empresa.nome, cnpj: empresa.cnpj }; // sem as linhas desprezadas
-    baixar(gerarExcelConferencia(v, contaBanco, { codigoEmpresa: empresa.codigo, contaBancaria: contaBancaria.rotulo,
-      periodo: periodo.ini && periodo.fim ? `${periodo.ini} a ${periodo.fim}` : "" }), nomeArquivo("Conciliação", ".xlsx"),
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  }
-
   // ---------------------------------------------------------------- tela
   return (
     <div className="space-y-3"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) abrir(f); }}>
       <ListaPlano contas={plano} />
+      <ListaPlano contas={contasBanco} id={ID_LISTA_BANCOS} />
 
       <div className="cartao space-y-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -832,7 +854,7 @@ export default function PaginaConciliacao() {
             onBlur={(e) => contaDigitada(e.target.value)} />
           <span className="rotulo">Conta contábil do banco</span>
           <CampoConta codigo={contaBanco} contas={mapaPlano} onEscolher={(c) => { mudou(); setContaBanco(c); }} largura="w-96"
-            placeholder="Conta do banco no plano (ex.: 63)" testId="conta-banco" />
+            placeholder="Conta do banco no plano (ex.: 63)" testId="conta-banco" lista={ID_LISTA_BANCOS} />
 
           <span className="rotulo">Período</span>
           <div className="flex flex-wrap items-center gap-2">
@@ -859,7 +881,11 @@ export default function PaginaConciliacao() {
           </div>
         </div>
 
-        {avisos.map((a) => <p key={a} className="rounded bg-amber-50 px-3 py-2 text-amber-900">{a}</p>)}
+        {avisos
+          // o aviso do saldo do OFX some quando os dois saldos do período já foram informados
+          .filter((a) => !(ext && ext.saldoInicial !== null && ext.saldoFinal !== null
+            && (a.startsWith(AVISO_SALDO_OFX_FORA) || a.startsWith("O saldo do OFX é de"))))
+          .map((a) => <p key={a} className="rounded bg-amber-50 px-3 py-2 text-amber-900">{a}</p>)}
         {msg && <p className={msg.ok ? "text-[var(--verde)]" : "text-[var(--vermelho)]"}>{msg.texto}</p>}
       </div>
 
@@ -893,14 +919,11 @@ export default function PaginaConciliacao() {
             </div>
             {/* botões da mesma largura, com ícone e texto centralizados */}
             <div className="flex shrink-0 items-stretch gap-2 [&>button]:w-32 [&>button]:justify-center">
+            {/* sempre ativo: gerar o Alterdata já salva, mas salvar de novo não faz mal (atualiza a mesma conciliação) */}
             <button className="botao-acao border-[var(--azul)] text-[var(--azul)] hover:bg-blue-50" onClick={salvarConciliacao}
-              disabled={salvo && !!conciliacaoId}
+              data-testid="salvar-conciliacao"
               title="Guarda a conciliação como está; ela fica no Histórico e pode ser reaberta">
               <Icone d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7" /><DuasLinhas a="Salvar" b="conciliação" />
-            </button>
-            <button className="botao-acao border-[var(--verde)] text-[var(--verde)] hover:bg-green-50" onClick={gerarExcelArquivo}
-              title="Baixa a planilha de conferência (.xlsx)">
-              <Icone d="M4 3h16v18H4zM4 9h16M4 15h16M10 3v18" /><DuasLinhas a="Gerar" b="Excel" />
             </button>
             <button className="botao-acao border-[var(--azul)] bg-[var(--azul)] text-white hover:brightness-110" onClick={gerarAlterdataArquivo}
               title="Baixa o arquivo de importação do Alterdata (.xls)">
@@ -1136,7 +1159,7 @@ export default function PaginaConciliacao() {
                       </td>
                       <td className="px-2 py-1 whitespace-nowrap">
                         <div className="flex items-center justify-center gap-1">
-                          <MenuOpcoes op={op} onChange={(k, v) => mudarOpcao(l, k, v)} testId={`opcoes-${i}`} />
+                          <MenuOpcoes op={op} onChange={(k, v) => void trocarOpcao(l, k, v)} testId={`opcoes-${i}`} />
                           <button type="button" data-testid={`anexar-${i}`}
                             onClick={() => { alvoDoc.current = l.id; entradaDocs.current?.click(); }}
                             className={`rounded border px-1.5 py-1 ${l.documento

@@ -1,5 +1,8 @@
 // Leitura de OFX 1.x (SGML, tags sem fechamento) e 2.x (XML). Mesmas regras do programa do Windows.
-import { limparHistorico, novoExtrato, novoLancamento, parseData, parseValor, type Extrato } from "./modelos";
+import { formatarValor, limparHistorico, novoExtrato, novoLancamento, parseData, parseValor, type Extrato } from "./modelos";
+
+/** Começo do aviso "saldo do OFX é de depois do período": a tela o esconde quando os dois saldos já foram informados. */
+export const AVISO_SALDO_OFX_FORA = "O saldo que veio no arquivo OFX";
 
 function tag(bloco: string, nome: string): string | null {
   // OFX 1.x não fecha as tags: o valor vai até o próximo '<' ou fim de linha
@@ -44,8 +47,9 @@ export function lerOfx(texto: string): Extrato {
   } else if (dataSaldo && fim && dataSaldo > fim) {
     // o banco manda o saldo do dia em que o arquivo foi baixado, não o do fim do período (Itaú)
     ext.avisos.push(
-      `O saldo do OFX é de ${dataSaldo.split("-").reverse().join("/")}, depois do fim do extrato. ` +
-        "Informe o saldo inicial e o final do período (estão no PDF do extrato) para conferir.",
+      `${AVISO_SALDO_OFX_FORA} (${formatarValor(saldo)}) é do dia ${dataSaldo.split("-").reverse().join("/")}, ` +
+        "depois do fim do extrato, e por isso não serve para conferir. " +
+        "Informe o saldo inicial e o final do período (estão no PDF do extrato).",
     );
   } else {
     // o saldo inicial não é deduzido do final: assim a conferência sempre fecharia
