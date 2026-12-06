@@ -159,6 +159,20 @@ export function regraAprendida(regras: Regra[], l: Lancamento, empresaId: string
   return { padrao: chave, tipo: "igual", sentido, conta: l.contrapartida, descricao: l.descricao, usos: 1, empresaId };
 }
 
+/** As regras pedidas ("Criar regra") de várias linhas de uma vez (ao salvar, gerar, limpar ou excluir a conciliação):
+ *  uma por chave (a última linha vence), e sem as que já estão gravadas iguais (mesma conta e descrição). */
+export function regrasPedidas(regras: Regra[], itens: { l: Lancamento; empresaId: string | null }[]): Regra[] {
+  const porChave = new Map<string, Regra>();
+  for (const { l, empresaId } of itens) {
+    const r = regraAprendida(regras, l, empresaId);
+    if (!r) continue;
+    const gravada = r.id ? regras.find((x) => x.id === r.id) : undefined;
+    if (gravada && gravada.conta === r.conta && (gravada.descricao ?? "") === (r.descricao ?? "")) continue;
+    porChave.set(chaveRegra(r), r);
+  }
+  return [...porChave.values()];
+}
+
 /** Chave de unicidade (igual à do banco): empresa + padrão + tipo + sentido + conta bancária + faixa de valor. */
 export function chaveRegra(r: Regra): string {
   return [r.empresaId ?? "", r.padrao, r.tipo, r.sentido, r.contaBancaria ?? "", r.valorMin ?? "", r.valorMax ?? ""].join("|");

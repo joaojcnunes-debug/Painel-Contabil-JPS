@@ -14,6 +14,8 @@ export type TelaConciliacao = {
   contaBanco: string;
   periodo: { ini: string; fim: string; so: boolean };
   incluirJa: boolean;
+  /** opções marcadas em cada linha (aplicar aos iguais, criar regra…), por id do lançamento; conciliações antigas não têm */
+  opcoes?: [string, { iguais: boolean; lembrar: boolean; soEmpresa: boolean }][];
 };
 
 export type ConciliacaoResumo = {

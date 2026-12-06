@@ -32,6 +32,16 @@ export type Novidade = {
 /** Do mais novo para o mais antigo. */
 export const CATALOGO: Novidade[] = [
   {
+    id: "2026-12-06-limpar-regras",
+    data: "2026-12-06",
+    tipo: "correcao",
+    titulo: "\"Limpar ou excluir\" e as regras pedidas gravadas ao salvar",
+    texto: "As regras marcadas em \"Criar regra\" agora também são gravadas ao Salvar a conciliação, ao Gerar o Alterdata e " +
+      "antes de limpar ou excluir — antes podiam se perder. O botão Excluir virou \"Limpar ou excluir\": dá para só " +
+      "limpar a tela, deixando a conciliação no Histórico. As opções marcadas nas linhas ficam salvas com a conciliação.",
+    onde: "Conciliador 2.0 › Conciliação",
+  },
+  {
     id: "2026-12-06-abrir-extrato",
     data: "2026-12-06",
     tipo: "melhoria",

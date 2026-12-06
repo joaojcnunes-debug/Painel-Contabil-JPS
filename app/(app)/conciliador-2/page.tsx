@@ -20,7 +20,7 @@ import { contasDeBanco, type Conta } from "@/lib/conciliador2/plano";
 import {
   baixar, contasDoLancamento, gerarAlterdata, historicoContabil, lerPlanilha,
 } from "@/lib/conciliador2/planilhas";
-import { aplicar, regraAprendida, type Regra } from "@/lib/conciliador2/regras";
+import { aplicar, regraAprendida, regrasPedidas, type Regra } from "@/lib/conciliador2/regras";
 import { memoria, type OpcoesLinha, type Rascunho } from "@/lib/conciliador2/rascunho";
 import { candidatos, descricaoDoDocumento, lerDocumento, type DocumentoLido } from "@/lib/conciliador2/documento";
 import { textoDoDocumento } from "@/lib/conciliador2/documentoArquivo";
@@ -368,19 +368,46 @@ export default function PaginaConciliacao() {
     entrada.current?.click();
   }
 
-  /** Exclui a conciliação aberta: a salva sai do Histórico; a não salva só é descartada. Limpa a tela. */
-  async function excluirConciliacaoAberta() {
+  /** Limpar ou excluir a conciliação aberta. Antes, grava as regras pedidas nas linhas ("Criar regra"): elas valem
+   *  para os próximos extratos mesmo que esta conciliação saia. `excluir`: a salva sai também do Histórico. */
+  async function limparOuExcluir(excluir: boolean) {
     setConfirmarExclusao(false);
     if (!ext) return;
+    let n = 0;
     try {
-      if (conciliacaoId) await dados().excluirConciliacao(conciliacaoId);
+      n = await gravarRegrasMarcadas();
+    } catch (e) {
+      setMsg({ ok: false, texto: `Não limpei a tela: as regras pedidas não foram gravadas (${(e as Error).message}). Tente de novo.` });
+      return;
+    }
+    try {
+      if (excluir && conciliacaoId) await dados().excluirConciliacao(conciliacaoId);
     } catch (e) {
       setMsg({ ok: false, texto: `Não excluí a conciliação: ${(e as Error).message}` });
       return;
     }
     const nome = arquivo;
+    const manteve = !excluir && conciliacaoId;
     limparTela();
-    setMsg({ ok: true, texto: `Conciliação de ${nome} excluída.` });
+    setMsg({ ok: true, texto: (excluir ? `Conciliação de ${nome} excluída.`
+      : manteve ? `Tela limpa. A conciliação de ${nome} continua no Histórico.` : `Tela limpa (${nome}).`) + textoRegras(n) });
+  }
+
+  const textoRegras = (n: number) => (n ? ` ${n === 1 ? "1 regra pedida foi gravada" : `${n} regras pedidas foram gravadas`}.` : "");
+
+  /** Grava de uma vez as regras pedidas ("Criar regra") em todas as linhas com conta. Só o que é novo ou mudou.
+   *  Devolve quantas gravou; erro sobe (quem chama decide). */
+  async function gravarRegrasMarcadas(): Promise<number> {
+    if (!ext) return 0;
+    const marcadas = ext.lancamentos.filter((l) => !l.desprezado && l.contrapartida && opcoesDe(l).lembrar);
+    if (!marcadas.length) return 0;
+    const itens = [];
+    for (const l of marcadas) itens.push({ l, empresaId: opcoesDe(l).soEmpresa ? await empresaDaRegra() : null });
+    const novas = regrasPedidas(regras, itens);
+    if (!novas.length) return 0;
+    await dados().salvarRegras(novas);
+    setRegras(await dados().regras());
+    return novas.length;
   }
 
   function limparTela() {
@@ -655,7 +682,7 @@ export default function PaginaConciliacao() {
     impId: string | null) {
     if (!ext || !visao) return;
     const tela: TelaConciliacao = { versao: 1, arquivo, extrato: ext, empresa: { ...empresa, id: ids.empresaId },
-      contaBancaria: { ...contaBancaria, id: ids.contaBancariaId }, contaBanco, periodo, incluirJa };
+      contaBancaria: { ...contaBancaria, id: ids.contaBancariaId }, contaBanco, periodo, incluirJa, opcoes: [...opcoes] };
     const r = await dados().salvarConciliacao({
       id: conciliacaoId ?? undefined, empresaId: ids.empresaId, contaBancariaId: ids.contaBancariaId, importacaoId: impId,
       empresaNome: [empresa.codigo.trim(), empresa.nome.trim()].filter(Boolean).join(" - "),
@@ -673,8 +700,9 @@ export default function PaginaConciliacao() {
     if (!ext) return;
     try {
       await guardarConciliacao(await salvarCadastros(), importacaoId);
+      const n = await gravarRegrasMarcadas().catch((e) => { throw new Error(`a conciliação foi salva, mas as regras pedidas não: ${(e as Error).message}`); });
       setMsg({ ok: true, texto: `Conciliação salva às ${new Date().toLocaleTimeString("pt-BR")}. Ela fica no Histórico, ` +
-        "de onde pode ser reaberta." });
+        "de onde pode ser reaberta." + textoRegras(n) });
     } catch (e) {
       setMsg({ ok: false, texto: `Não salvei a conciliação: ${(e as Error).message}` });
     }
@@ -695,6 +723,7 @@ export default function PaginaConciliacao() {
       setContaBanco(t.contaBanco);
       setPeriodo(t.periodo);
       setIncluirJa(t.incluirJa);
+      setOpcoes(new Map(t.opcoes ?? []));
       setConciliacaoId(c.id);
       setImportacaoId(c.importacaoId);
       setSalvoEm(c.salvoEm);
@@ -792,9 +821,11 @@ export default function PaginaConciliacao() {
       // a conciliação fica no Histórico como exportada, ligada a este arquivo
       const guardada = await guardarConciliacao({ empresaId, contaBancariaId: cbId }, impId ?? importacaoId)
         .then(() => true, () => false);
+      const n = await gravarRegrasMarcadas().catch(() => -1);
       setMsg({ ok: true, texto: `Arquivo do Alterdata gerado com ${exportaveis.length} lançamentos.` +
         (cbId ? " Eles ficam marcados como importados nesta conta." : "") +
-        (guardada ? " A conciliação foi salva no Histórico." : " Atenção: a conciliação não foi salva no Histórico.") });
+        (guardada ? " A conciliação foi salva no Histórico." : " Atenção: a conciliação não foi salva no Histórico.") +
+        (n < 0 ? " Atenção: as regras pedidas não foram gravadas; clique em Salvar conciliação para tentar de novo." : textoRegras(n)) });
     } catch (e) {
       setMsg({ ok: false, texto: `Não gerei o arquivo: ${(e as Error).message}` });
     }
@@ -932,40 +963,58 @@ export default function PaginaConciliacao() {
             </button>
             <button className="botao-acao border-[var(--vermelho)] text-[var(--vermelho)] hover:bg-red-50"
               onClick={() => setConfirmarExclusao(true)} data-testid="excluir-conciliacao"
-              title={conciliacaoId ? "Exclui esta conciliação do Histórico e limpa a tela"
-                : "Esta conciliação não foi salva: descarta o trabalho e limpa a tela"}>
-              <Icone d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" /><DuasLinhas a="Excluir" b="conciliação" />
+              title="Limpar a tela (a conciliação salva continua no Histórico) ou excluir a conciliação. As regras pedidas nas linhas são gravadas antes.">
+              <Icone d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" /><DuasLinhas a="Limpar ou" b="excluir" />
             </button>
             </div>
           </div>
 
-          {confirmarExclusao && (
+          {confirmarExclusao && ext && (() => {
+            const pedidas = ext.lancamentos.filter((l) => !l.desprezado && l.contrapartida && opcoesDe(l).lembrar).length;
+            return (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
               onMouseDown={(e) => { if (e.target === e.currentTarget) setConfirmarExclusao(false); }}>
               <div role="dialog" aria-modal="true" aria-labelledby="titulo-excluir" data-testid="popup-excluir"
-                className="w-full max-w-md space-y-4 rounded-xl bg-white p-6 shadow-2xl">
+                className="w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-2xl">
                 <div className="flex items-start gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-[var(--vermelho)]">
                     <Icone d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" tamanho={20} />
                   </span>
-                  <div className="space-y-1">
-                    <h2 id="titulo-excluir" className="text-base font-semibold">Excluir conciliação?</h2>
+                  <div className="space-y-2">
+                    <h2 id="titulo-excluir" className="text-base font-semibold">Limpar a tela ou excluir a conciliação?</h2>
                     <p className="text-slate-600"><b>{arquivo}</b></p>
-                    <p className="text-slate-600">
-                      {conciliacaoId
-                        ? "Ela sai do Histórico e não pode ser recuperada. Os arquivos já gerados para o Alterdata continuam no Histórico."
-                        : "Ela não foi salva: a tela será limpa e o trabalho feito nela se perde."}
-                    </p>
+                    {conciliacaoId ? (
+                      <ul className="list-disc space-y-1 pl-5 text-slate-600">
+                        <li><b>Só limpar a tela:</b> a conciliação continua no Histórico e pode ser reaberta
+                          {salvo ? "." : <> (o que mudou desde que foi salva às {salvoEm || "—"} se perde).</>}</li>
+                        <li><b>Excluir do Histórico:</b> ela sai do Histórico e não pode ser recuperada. Os arquivos já gerados para o
+                          Alterdata continuam lá.</li>
+                      </ul>
+                    ) : (
+                      <p className="text-slate-600">Ela não foi salva: a tela será limpa e o trabalho feito nela se perde.</p>
+                    )}
+                    {pedidas > 0 && (
+                      <p className="rounded bg-green-50 px-2 py-1.5 text-sm text-green-800" data-testid="aviso-regras-pedidas">
+                        As regras pedidas em {pedidas === 1 ? "1 linha" : `${pedidas} linhas`} (&quot;Criar regra&quot;) serão gravadas antes:
+                        elas continuam valendo nos próximos extratos.
+                      </p>
+                    )}
                   </div>
                 </div>
-                <div className="flex justify-end gap-2">
+                <div className="flex flex-wrap justify-end gap-2">
                   <button className="botao" autoFocus onClick={() => setConfirmarExclusao(false)}>Cancelar</button>
-                  <button className="rounded bg-[var(--vermelho)] px-3 py-1.5 text-sm font-medium text-white hover:brightness-110"
-                    onClick={excluirConciliacaoAberta}>Sim, excluir</button>
+                  <button className="botao" onClick={() => void limparOuExcluir(false)} data-testid="so-limpar">
+                    {conciliacaoId ? "Só limpar a tela" : "Limpar a tela"}
+                  </button>
+                  {conciliacaoId && (
+                    <button className="rounded bg-[var(--vermelho)] px-3 py-1.5 text-sm font-medium text-white hover:brightness-110"
+                      onClick={() => void limparOuExcluir(true)} data-testid="excluir-do-historico">Excluir do Histórico</button>
+                  )}
                 </div>
               </div>
             </div>
-          )}
+            );
+          })()}
 
           {leitura && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
