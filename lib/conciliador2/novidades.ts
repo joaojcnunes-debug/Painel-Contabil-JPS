@@ -32,6 +32,36 @@ export type Novidade = {
 /** Do mais novo para o mais antigo. */
 export const CATALOGO: Novidade[] = [
   {
+    id: "2026-12-06-plano-regras-excel-copiar",
+    data: "2026-12-06",
+    tipo: "novidade",
+    titulo: "Exportar o plano de contas e as regras para Excel",
+    texto: "O administrador agora tem, no Plano de contas e em Regras, o botão \"Exportar Excel\". A planilha do plano pode " +
+      "ser importada de volta em \"Atualizar pela planilha\"; a das regras traz a conta, a empresa e as condições de cada uma.",
+    onde: "Plano de contas e Regras (só administrador)",
+  },
+  {
+    id: "2026-12-06-omie-cash-pdf",
+    data: "2026-12-06",
+    tipo: "correcao",
+    titulo: "Extrato do Omie.CASH em PDF",
+    texto: "No PDF do Omie.CASH, a situação (\"Conciliado\") vem antes da data: o Conciliador punha todos os lançamentos no " +
+      "dia do saldo anterior e lia o \"Total de saídas\" do resumo como um lançamento, e o saldo não fechava. Agora cada " +
+      "lançamento sai com a data, o valor e o sinal certos, a agência/conta é preenchida e o saldo confere. Esse extrato " +
+      "não traz o nome nem o CNPJ da empresa: preencha à mão.",
+    onde: "Conciliação › abrir extrato em PDF",
+  },
+  {
+    id: "2026-12-06-nubank-pdf",
+    data: "2026-12-06",
+    tipo: "correcao",
+    titulo: "Extrato do Nubank em PDF",
+    texto: "O Conciliador não reconhecia nenhum lançamento no PDF do Nubank e achava que o banco era o Itaú (por causa do " +
+      "nome de outro banco no histórico). Agora lê cada lançamento com o sinal certo (entradas e saídas do dia), junta o " +
+      "banco e a conta do favorecido no histórico, pega empresa, CNPJ, conta e período do cabeçalho, e o saldo confere.",
+    onde: "Conciliação › abrir extrato em PDF",
+  },
+  {
     id: "2026-12-06-sicoob-pdf",
     data: "2026-12-06",
     tipo: "correcao",

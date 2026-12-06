@@ -39,3 +39,9 @@ export async function moverArquivo(_importacaoId: string, _destinoId: string): P
 export async function copiarRegras(_ids: string[], _destinoId: string, _substituir: boolean, _gravar: boolean): Promise<ResultadoCopiaRegras> {
   return indisponivel();
 }
+export type ResultadoCopiaPlano = {
+  destino: string; total: number; novas: number; iguais: number; diferentes: number; substituidas: number;
+};
+export async function copiarPlano(_destinoId: string, _substituir: boolean, _gravar: boolean): Promise<ResultadoCopiaPlano> {
+  return indisponivel();
+}

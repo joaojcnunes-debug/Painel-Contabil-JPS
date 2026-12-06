@@ -6,8 +6,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { ehAdmin, useSessao } from "@/components/conciliador2/Acesso";
 import { dados } from "@/lib/conciliador2/dados";
+import { copiarPlano } from "@/lib/conciliador2/dados/escritorio";
+import { excelPlano, nomeArquivo } from "@/lib/conciliador2/exportar";
 import { compararPlano, importarPlano, rotulo, type ComparacaoPlano, type Conta } from "@/lib/conciliador2/plano";
-import { lerPlanilha } from "@/lib/conciliador2/planilhas";
+import { baixar, lerPlanilha } from "@/lib/conciliador2/planilhas";
 import { semAcentos } from "@/lib/conciliador2/modelos";
 
 type Fora = "manter" | "nao-usadas" | "todas";
@@ -27,6 +29,33 @@ export default function PaginaPlano() {
   const [ocupado, setOcupado] = useState(false);
   const [editando, setEditando] = useState<Conta | null>(null);
   const [nova, setNova] = useState<Conta | null>(null);
+
+  // copiar o plano: só para escritórios em que a pessoa também é administradora (o banco confere de novo)
+  const [substituir, setSubstituir] = useState(false);
+  const destinos = (sessao?.acesso.escritorios ?? [])
+    .filter((x) => x.id !== sessao?.acesso.escritorio?.id && x.papel === "admin");
+  async function copiarParaEscritorio(destinoId: string) {
+    setOcupado(true); setMsg(null);
+    try {
+      const k = await copiarPlano(destinoId, substituir, false);
+      const linhas = [`Copiar o plano de contas (${k.total} contas) para ${k.destino}?`, "",
+        `• ${k.novas} conta(s) nova(s) serão incluídas lá.`];
+      if (k.iguais) linhas.push(`• ${k.iguais} já existem lá iguais (nada muda).`);
+      if (k.substituidas) linhas.push(`• ${k.substituidas} existem lá com outro nome e serão SUBSTITUÍDAS pelas daqui.`);
+      else if (k.diferentes) linhas.push(`• ${k.diferentes} existem lá com outro nome e ficam como estão (marque "substituir" para trocar).`);
+      linhas.push("", `Nada é apagado em ${k.destino}: as contas e as regras de lá continuam.`);
+      if (!k.novas && !k.substituidas) {
+        setMsg({ ok: true, texto: `Nada a copiar para ${k.destino}: ${linhas.slice(3, -2).join(" ")}` });
+        return;
+      }
+      if (!confirm(linhas.join("\n"))) return;
+      const g = await copiarPlano(destinoId, substituir, true);
+      setMsg({ ok: true, texto: `Plano copiado para ${g.destino}: ${g.novas} conta(s) incluída(s)` +
+        `${g.substituidas ? ` e ${g.substituidas} substituída(s)` : ""}. Para ver, troque para ${g.destino} na caixa do menu.` });
+    } catch (e) {
+      setMsg({ ok: false, texto: (e as Error).message });
+    } finally { setOcupado(false); }
+  }
 
   async function recarregar() {
     const [plano, regras, bancos] = await Promise.all([dados().plano(), dados().regras(), dados().contasBancarias()]);
@@ -123,6 +152,26 @@ export default function PaginaPlano() {
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) lerArquivo(f); e.target.value = ""; }} />
             </label>
             <button className="botao" onClick={() => { setNova({ ...VAZIA }); setEditando(null); }}>+ Incluir conta</button>
+            {contas.length > 0 && (
+              <button className="botao" title="Baixa o plano inteiro em Excel (pode ser importado de volta)"
+                onClick={() => baixar(excelPlano(contas), nomeArquivo("Plano de contas", sessao?.acesso.escritorio?.nome),
+                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}>
+                Exportar Excel
+              </button>
+            )}
+            {contas.length > 0 && destinos.length > 0 && (
+              <span className="flex items-center gap-2">
+                <select className="campo py-1" value="" disabled={ocupado} aria-label="Copiar para outro escritório"
+                  onChange={(e) => { if (e.target.value) copiarParaEscritorio(e.target.value); }}>
+                  <option value="">Copiar para outro escritório…</option>
+                  {destinos.map((x) => <option key={x.id} value={x.id}>para {x.nome}</option>)}
+                </select>
+                <label className="flex items-center gap-1 text-sm" title="Se a conta já existir lá com outro nome">
+                  <input type="checkbox" checked={substituir} onChange={(e) => setSubstituir(e.target.checked)} />
+                  substituir o nome das que já existem lá
+                </label>
+              </span>
+            )}
           </div>
         ) : (
           <p className="text-sm text-slate-500">Só o administrador do escritório muda o plano de contas.</p>

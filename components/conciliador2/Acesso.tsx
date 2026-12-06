@@ -11,7 +11,7 @@ export type Sessao = {
   nome: string;
   acesso: {
     escritorio: { id: string; nome: string };
-    escritorios: { id: string; nome: string }[];
+    escritorios: { id: string; nome: string; papel?: "admin" | "profissional" }[];
     papel: "admin" | "profissional";
   };
 } | null;
