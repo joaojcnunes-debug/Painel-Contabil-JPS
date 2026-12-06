@@ -77,6 +77,52 @@ function emOrdemCronologica(txt: string): string {
   return linhas.reverse().filter((l) => RE_DATA_INICIAL.test(l.trim())).join("\n");
 }
 
+// ---------------------------------------------------------------- Sicoob (Sisbr)
+// O PDF do Sicoob quebra cada lançamento em várias linhas: o valor às vezes fica numa linha sozinha ACIMA da data, o
+// D/C numa linha sozinha ABAIXO, e o favorecido/documento nas linhas seguintes. Depois dos lançamentos vem um
+// RESUMO com "SALDO EM RDC AUTOMÁTICO: 13.799,00C" que não é saldo da conta. Aqui cada lançamento vira uma linha só
+// ("DD/MM HISTÓRICO COMPLEMENTO VALORD"), o RESUMO sai, e o resto segue o leitor comum (do mais novo para o mais antigo).
+const RE_SO_VALOR = /^(\d{1,3}(?:\.\d{3})*,\d{2})\s?([DC*])?$/;
+const RE_DATA_CURTA = /^(\d{2}\/\d{2})\s+(.*)$/;
+
+export function ehSicoob(txt: string): boolean {
+  return /SICOOB|SISBR/i.test(txt.slice(0, 600));
+}
+
+export function normalizarSicoob(txt: string): string {
+  const corpo = txt.split(/^\s*RESUMO\s*$/m)[0];
+  type Reg = { cab: string; valor: string; letra: string; extra: string[] };
+  const regs: (Reg | string)[] = [];
+  let pendente: { valor: string; letra: string } | null = null;
+  let ultimo: Reg | null = null;
+  for (const bruta of corpo.split(/\r?\n/)) {
+    const linha = bruta.trim();
+    if (!linha) continue;
+    const sv = linha.match(RE_SO_VALOR);
+    if (sv) { pendente = { valor: sv[1], letra: sv[2] ?? "" }; continue; }
+    if (/^[DC]$/.test(linha)) { if (ultimo && !ultimo.letra) ultimo.letra = linha; continue; }
+    const d = linha.match(RE_DATA_CURTA);
+    if (d) {
+      const fim = d[2].match(/^(.*?)\s+(\d{1,3}(?:\.\d{3})*,\d{2})\s?([DC*])?$/);
+      ultimo = fim
+        ? { cab: `${d[1]} ${fim[1]}`, valor: fim[2], letra: fim[3] ?? "", extra: [] }
+        : { cab: linha, valor: pendente?.valor ?? "", letra: pendente?.letra ?? "", extra: [] };
+      if (!fim) pendente = null;
+      regs.push(ultimo);
+      continue;
+    }
+    if (ultimo && regs.length && !RE_SALDO.test(ultimo.cab)) ultimo.extra.push(linha.replace(/^DOC\.:\s*/i, "DOC "));
+    else if (!ultimo) regs.push(linha); // cabeçalho (cooperativa, conta, período)
+  }
+  const cabecalho = regs.filter((r): r is string => typeof r === "string");
+  // o Sicoob lista do mais novo para o mais antigo, com data sem ano (o leitor comum só percebe a ordem com ano):
+  // inverte aqui, e o "SALDO DO DIA" (que vem antes dos lançamentos do dia) passa a vir depois deles
+  const lancs = regs.filter((r): r is Reg => typeof r !== "string").reverse()
+    .filter((r) => !/SALDO\s+BLOQ/i.test(r.cab) && r.letra !== "*") // saldo bloqueado: não é saldo da conta
+    .map((r) => [r.cab, ...r.extra, r.valor && `${r.valor}${r.letra}`].filter(Boolean).join(" "));
+  return [...cabecalho, ...lancs].join("\n");
+}
+
 /** Põe as linhas quebradas do histórico antes do CPF/CNPJ final, como no OFX. */
 function juntarHistorico(acima: string[], hist: string, abaixo: string[]): string {
   const extra = [...acima, ...abaixo].join(" ");
@@ -161,6 +207,7 @@ function lerComprovanteAplicacao(txt: string, ext: Extrato): Extrato {
 
 /** Leitura por padrão de linha (data … valor [saldo]). Quando o layout não bate, a conferência acusa. */
 export function lerTextoExtrato(texto: string): Extrato {
+  if (ehSicoob(texto)) texto = normalizarSicoob(texto);
   const ext = novoExtrato();
   const anos = [...texto.matchAll(/\d{2}\/\d{2}\/(\d{4})/g)].map((m) => m[1]);
   const anoPadrao = anos.length

@@ -32,6 +32,17 @@ export type Novidade = {
 /** Do mais novo para o mais antigo. */
 export const CATALOGO: Novidade[] = [
   {
+    id: "2026-12-06-sicoob-pdf",
+    data: "2026-12-06",
+    tipo: "correcao",
+    titulo: "Extrato do Sicoob em PDF lido certo",
+    texto: "No PDF do Sicoob, o valor e o D/C vêm em linhas separadas: o Conciliador perdia o sinal dos débitos e lia o " +
+      "\"saldo em RDC automático\" do resumo como saldo final. Agora cada lançamento sai com o valor e o sinal certos e o " +
+      "saldo confere. O aviso de \"arquivo de outro mês\" também não confunde mais a data em que o arquivo foi baixado " +
+      "(ex.: \"..._09-03-2026\") com o mês do extrato.",
+    onde: "Conciliador 2.0 › Conciliação",
+  },
+  {
     id: "2026-12-06-arquivo-outro-mes",
     data: "2026-12-06",
     tipo: "melhoria",

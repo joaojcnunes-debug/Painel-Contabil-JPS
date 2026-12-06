@@ -12,12 +12,17 @@ const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLo
 /** Mês e ano que o nome do arquivo indica: "01-2026", "01.2026", "01_2026", "2026-01", "012026", "jan 2026",
  *  "janeiro de 2026". Sem ano junto, ou mais de um mês diferente no nome, não arrisca: null. */
 export function mesDoNome(nomeArquivo: string): MesAno | null {
-  const nome = semAcento(nomeArquivo.replace(/\.[a-z0-9]{2,4}$/i, ""));
+  // data completa no nome ("Extrato_..._09-03-2026", "2026-03-09") é o dia em que o arquivo foi baixado, não o mês
+  // do extrato: sai antes de procurar o mês
+  const nome = semAcento(nomeArquivo.replace(/\.[a-z0-9]{2,4}$/i, ""))
+    .replace(/(?<!\d)\d{1,2}[-._/]\d{1,2}[-._/]\d{4}(?!\d)/g, " ")
+    .replace(/(?<!\d)\d{4}[-._/]\d{1,2}[-._/]\d{1,2}(?!\d)/g, " ");
   const achados: MesAno[] = [];
   const ok = (mes: number, ano: number) => mes >= 1 && mes <= 12 && ano >= 2000 && ano <= 2099;
   for (const m of nome.matchAll(/(?<!\d)(\d{1,2})[-._/ ](\d{4})(?!\d)/g)) if (ok(+m[1], +m[2])) achados.push({ mes: +m[1], ano: +m[2] });
   for (const m of nome.matchAll(/(?<!\d)(\d{4})[-._/ ](\d{1,2})(?![\d])/g)) if (ok(+m[2], +m[1])) achados.push({ mes: +m[2], ano: +m[1] });
   for (const m of nome.matchAll(/(?<!\d)(\d{2})(\d{4})(?!\d)/g)) if (ok(+m[1], +m[2])) achados.push({ mes: +m[1], ano: +m[2] });
+  for (const m of nome.matchAll(/(?<!\d)(\d{4})(\d{2})(?!\d)/g)) if (ok(+m[2], +m[1])) achados.push({ mes: +m[2], ano: +m[1] });
   for (const m of nome.matchAll(/\b([a-z]{3,9})\.?\s*(?:de\s*)?[-._/ ]?\s*(\d{4})(?!\d)/g)) {
     const i = MESES.findIndex((n) => n === m[1] || (m[1].length === 3 && n.startsWith(m[1])));
     if (i >= 0 && ok(i + 1, +m[2])) achados.push({ mes: i + 1, ano: +m[2] });
