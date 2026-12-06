@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSessao } from "@/components/conciliador2/Acesso";
+import { ehAdmin, useSessao } from "@/components/conciliador2/Acesso";
 import { montarAmostras, testarRegra, vitorias, type Amostra, type ResultadoTeste } from "@/lib/conciliador2/analiseRegras";
 import { CampoConta, ListaPlano } from "@/components/conciliador2/CampoConta";
 import { dados, type ContaBancaria, type Empresa } from "@/lib/conciliador2/dados";
 import { copiarRegras } from "@/lib/conciliador2/dados/escritorio";
 import { formatarData, formatarValor, normalizarHistorico, novoLancamento, parseValor } from "@/lib/conciliador2/modelos";
 import type { Conta } from "@/lib/conciliador2/plano";
-import { descricaoPadrao } from "@/lib/conciliador2/planilhas";
+import { excelRegras, nomeArquivo } from "@/lib/conciliador2/exportar";
+import { baixar, descricaoPadrao } from "@/lib/conciliador2/planilhas";
 import {
   casaTexto, chaveRegra, juntarTermos, montarDescricao, padraoGravado, termos, TIPOS, type Regra, type Sentido, type TipoRegra,
 } from "@/lib/conciliador2/regras";
@@ -90,6 +91,7 @@ export default function PaginaRegras() {
   const [substituir, setSubstituir] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const sessao = useSessao();
+  const admin = ehAdmin(sessao);
   const outros = (sessao?.acesso.escritorios ?? []).filter((x) => x.id !== sessao?.acesso.escritorio?.id);
 
   const recarregar = () => dados().regras().then((r) => setRegras(r.sort((a, b) => b.usos - a.usos)));
@@ -218,8 +220,9 @@ export default function PaginaRegras() {
   }
 
   // Copiar as selecionadas para outro escritório: confere, mostra o resumo e grava
-  async function copiarParaEscritorio(destinoId: string) {
-    const ids = selecionadas().map((r) => r.id!);
+  async function copiarParaEscritorio(destinoId: string, todas = false) {
+    const ids = (todas ? regras.filter((r) => r.id) : selecionadas()).map((r) => r.id!);
+    if (!ids.length) { setAviso("Nenhuma regra para copiar."); return; }
     setOcupado(true); setMsg(""); setAviso("");
     try {
       const k = await copiarRegras(ids, destinoId, substituir, false);
@@ -276,7 +279,32 @@ export default function PaginaRegras() {
       <div className="cartao space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-lg font-semibold">Regras de classificação</h1>
-          <button className="botao-acao ml-auto border-[var(--azul)] bg-[var(--azul)] text-white hover:brightness-110"
+          {admin && regras.length > 0 && (
+            <span className="ml-auto flex flex-wrap items-center gap-2">
+              <button className="botao" title="Baixa todas as regras em Excel, com conta, empresa e condições"
+                onClick={() => baixar(excelRegras(regras, (c) => mapa.get(c)?.nome ?? "",
+                  (id) => (porId.get(id) ? nomeEmpresa(porId.get(id)!) : id), rotuloCb),
+                nomeArquivo("Regras", sessao?.acesso.escritorio?.nome),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}>
+                Exportar Excel
+              </button>
+              {outros.length > 0 && (
+                <select className="campo py-1" value="" disabled={ocupado} aria-label="Copiar todas as regras para outro escritório"
+                  title={`Copia as ${regras.length} regras. Para copiar só algumas, marque-as na lista.`}
+                  onChange={(e) => { if (e.target.value) copiarParaEscritorio(e.target.value, true); }}>
+                  <option value="">Copiar todas para outro escritório…</option>
+                  {outros.map((x) => <option key={x.id} value={x.id}>para {x.nome}</option>)}
+                </select>
+              )}
+              {outros.length > 0 && marcadas.size === 0 && (
+                <label className="flex items-center gap-1 text-sm" title="Se a mesma regra já existir lá com outra conta">
+                  <input type="checkbox" checked={substituir} onChange={(e) => setSubstituir(e.target.checked)} />
+                  substituir as que já existem lá
+                </label>
+              )}
+            </span>
+          )}
+          <button className={`botao-acao ${admin && regras.length > 0 ? "" : "ml-auto"} border-[var(--azul)] bg-[var(--azul)] text-white hover:brightness-110`}
             onClick={() => abrir("nova")} data-testid="nova-regra">
             <Icone d="M12 5v14M5 12h14" /> Nova regra
           </button>
