@@ -181,9 +181,10 @@ Deno.serve(async (req) => {
       const smtp = smtpNovo();
       try {
         await smtp.send({ from: FROM, to: para, subject: assunto, html });
-        return json({ ok: true, modo: "teste", destinatario: para });
+        return json({ ok: true, modo: "teste", destinatario: para, remetente: GMAIL_USER });
       } catch (e) {
-        return json({ ok: false, modo: "teste", erro: (e instanceof Error ? e.message : String(e)).slice(0, 200) }, 500);
+        // remetente (só o endereço, nunca a senha): para conferir qual conta do Gmail está no secret GMAIL_USER.
+        return json({ ok: false, modo: "teste", remetente: GMAIL_USER, erro: (e instanceof Error ? e.message : String(e)).slice(0, 200) }, 500);
       } finally {
         await smtp.close();
       }
