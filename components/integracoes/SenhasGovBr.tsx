@@ -37,12 +37,12 @@ export function SenhasGovBr({ certificados }: { certificados: CertificadoDigital
 
   // titulares dos certificados (um por CPF/CNPJ) + quem tem senha sem certificado
   const linhas = useMemo(() => {
-    const porDoc = new Map<string, { documento: string; nome: string; salva?: Linha }>();
+    const porDoc = new Map<string, { documento: string; nome: string; salva?: Linha; idCliente?: string }>();
     for (const c of certificados) {
       const d = c.titular_documento.replace(/\D/g, "");
-      if (d && !porDoc.has(d)) porDoc.set(d, { documento: d, nome: c.titular_nome });
+      if (d && !porDoc.has(d)) porDoc.set(d, { documento: d, nome: c.titular_nome, idCliente: c.id_cliente ?? undefined });
     }
-    for (const s of salvas) porDoc.set(s.documento, { documento: s.documento, nome: s.titular_nome, salva: s });
+    for (const s of salvas) porDoc.set(s.documento, { ...porDoc.get(s.documento), documento: s.documento, nome: s.titular_nome, salva: s });
     return [...porDoc.values()].sort((a, b) => a.nome.localeCompare(b.nome));
   }, [certificados, salvas]);
 
@@ -152,10 +152,18 @@ export function SenhasGovBr({ certificados }: { certificados: CertificadoDigital
                     {l.salva ? <>{new Date(l.salva.atualizado_em).toLocaleString("pt-BR")}<br />{l.salva.atualizado_por}</> : ""}
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
+                    {l.idCliente ? (
+                      // titular de um cliente: o cadastro da senha fica no próprio cliente
+                      <a href={`/clientes/${l.idCliente}?editar=acessos`}
+                        className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded border border-card-border hover:bg-verde-light">
+                        {l.salva ? <><Pencil size={12} /> Alterar no cliente</> : <><Plus size={12} /> Cadastrar no cliente</>}
+                      </a>
+                    ) : (
                     <button onClick={() => abrir(l.documento, l.nome, l.salva)}
                       className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded border border-card-border hover:bg-verde-light">
                       {l.salva ? <><Pencil size={12} /> Alterar</> : <><Plus size={12} /> Cadastrar</>}
                     </button>
+                    )}
                     {l.salva && (
                       <button onClick={() => excluir(l)} title="Excluir"
                         className="ml-1 inline-flex items-center text-xs px-2 py-1 rounded border border-card-border text-red-alert hover:bg-red-50">

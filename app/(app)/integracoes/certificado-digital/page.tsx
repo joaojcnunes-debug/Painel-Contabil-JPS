@@ -220,7 +220,12 @@ export default function CertificadoDigitalPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-xs text-gray-600">
-                        {c.clientes?.razao_social ?? (
+                        {c.id_cliente && c.clientes ? (
+                          <a href={`/clientes/${c.id_cliente}?editar=acessos`} title="Abrir o cliente em Certificados e acessos"
+                            className="text-verde-dark hover:underline">
+                            {c.clientes.razao_social}
+                          </a>
+                        ) : (
                           <span className="text-gold italic">Escritório</span>
                         )}
                       </td>
@@ -274,8 +279,9 @@ export default function CertificadoDigitalPage() {
       {user?.perfil === "Admin" && <SenhasGovBr certificados={certificados} />}
 
       <div className="text-[11px] text-gray-500 mt-4">
-        Esta tela é só visualização agregada. Para criar/editar
-        certificados, use{" "}
+        Esta tela é a visão geral. Os certificados e as senhas do gov.br de cada cliente são cadastrados no
+        próprio cliente (Clientes › Editar › Certificados e acessos): clique no nome da empresa para ir até lá.
+        Certificados do escritório:{" "}
         <Link
           href="/integracoes/certificados"
           className="text-verde-primary hover:underline"

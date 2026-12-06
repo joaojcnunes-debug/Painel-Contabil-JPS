@@ -24,6 +24,7 @@ import { ClienteHeaderActions } from "./ClienteHeader";
 import { ContatosSection } from "@/components/contatos/ContatosSection";
 import { AbrirEcacButton } from "@/components/sessoes-ecac/AbrirEcacButton";
 import { PendenciasCliente } from "@/components/clientes/PendenciasCliente";
+import { AcessosResumo } from "@/components/clientes/AcessosResumo";
 
 const REGIME_LABEL: Record<string, string> = {
   SIMPLES_NACIONAL: "Simples Nacional",
@@ -421,6 +422,8 @@ export default async function ClienteDetalhe({
           )}
         </div>
       </div>
+
+      <AcessosResumo cliente={cliente} />
 
       {cliente.observacoes && (
         <div className="mt-4 bg-white border border-card-border rounded-xl p-5">
