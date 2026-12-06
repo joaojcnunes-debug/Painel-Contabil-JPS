@@ -12,7 +12,8 @@ import { NextResponse, type NextRequest } from "next/server";
 // Trade-off: cookie órfão (não-mais-válido) passa pelo middleware, mas
 // é bloqueado no layout e redirecionado pra /login. Aceito.
 
-const PUBLIC_PATHS = ["/login", "/esqueci-senha", "/redefinir-senha"];
+// /api/mcp não usa cookie: autentica pelo token "Bearer pc_..." (lib/ia/contexto.ts).
+const PUBLIC_PATHS = ["/login", "/esqueci-senha", "/redefinir-senha", "/api/mcp"];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

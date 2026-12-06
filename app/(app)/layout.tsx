@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
+import { AssistenteIA } from "@/components/ia/AssistenteIA";
 import { getAuthUser, getUsuarioPerfil } from "@/lib/supabase/server-cache";
 
 export default async function InternoLayout({
@@ -13,5 +14,10 @@ export default async function InternoLayout({
   const usuario = await getUsuarioPerfil();
   if (usuario?.perfil === "Cliente") redirect("/portal");
 
-  return <AppShell variant="interno">{children}</AppShell>;
+  return (
+    <AppShell variant="interno">
+      {children}
+      <AssistenteIA />
+    </AppShell>
+  );
 }
