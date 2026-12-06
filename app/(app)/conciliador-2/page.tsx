@@ -810,13 +810,14 @@ export default function PaginaConciliacao() {
 
       <div className="cartao space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <button className="botao-principal" onClick={novaConciliacao}>Nova conciliação</button>
-          <label className="botao cursor-pointer">
+          {/* "Abrir extrato" é a ação principal; "Nova conciliação" só aparece com um extrato aberto (limpa a tela) */}
+          <label className="botao-principal cursor-pointer">
             Abrir extrato…
             <input ref={entrada} type="file" accept=".ofx,.qfx,.OFX,.pdf,.PDF,.xls,.XLS,.xlsx,.xlsm,.csv,.CSV,.txt"
               className="hidden" data-testid="arquivo-extrato"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) abrir(f); e.target.value = ""; }} />
           </label>
+          {ext && <button className="botao" onClick={novaConciliacao} data-testid="nova-conciliacao">Nova conciliação</button>}
           {ext && (
             <label className="botao inline-flex cursor-pointer items-center gap-1.5"
               title="Notas, boletos, guias, ART, recibos, comprovantes (PDF ou foto): o sistema lê, acha o lançamento pelo valor e pela data e escreve o histórico">

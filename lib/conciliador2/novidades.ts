@@ -1,0 +1,108 @@
+// Atualizações do Conciliador 2.0 (dentro do Painel): o que mudou PARA QUEM USA (não o que foi programado).
+// Regra: entra o que a pessoa perceberia sozinha. Ajuste interno, banco, refatoração = não entra.
+// Ao publicar algo que a equipe vai notar no Conciliador 2.0, acrescente uma entrada no topo de CATALOGO, no mesmo commit.
+
+export type TipoNovidade = "novidade" | "melhoria" | "correcao";
+
+export const ROTULO_TIPO: Record<TipoNovidade, string> = {
+  novidade: "Novidade",
+  melhoria: "Melhoria",
+  correcao: "Correção",
+};
+
+export const COR_TIPO: Record<TipoNovidade, string> = {
+  novidade: "bg-blue-50 text-blue-700 ring-blue-600/20",
+  melhoria: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+  correcao: "bg-amber-50 text-amber-800 ring-amber-600/20",
+};
+
+export type Novidade = {
+  /** Fixo para sempre: é por ele que se sabe quem já viu. Mudou o texto? mantenha o id. */
+  id: string;
+  /** AAAA-MM-DD: o dia em que foi publicado. */
+  data: string;
+  tipo: TipoNovidade;
+  titulo: string;
+  /** O que mudou para a pessoa. Em correção, diga o que ela via de errado antes. */
+  texto: string;
+  /** Onde ver: "Conciliação › Opções da linha". */
+  onde?: string;
+};
+
+/** Do mais novo para o mais antigo. */
+export const CATALOGO: Novidade[] = [
+  {
+    id: "2026-12-06-abrir-extrato",
+    data: "2026-12-06",
+    tipo: "melhoria",
+    titulo: "\"Abrir extrato\" é o botão principal da Conciliação",
+    texto: "Com a tela vazia, aparece só o botão Abrir extrato. O botão Nova conciliação (que limpa a tela) aparece " +
+      "depois que um extrato está aberto.",
+    onde: "Conciliador 2.0 › Conciliação",
+  },
+  {
+    id: "2026-12-06-atualizacoes",
+    data: "2026-12-06",
+    tipo: "novidade",
+    titulo: "Atualizações do Conciliador 2.0",
+    texto: "Sempre que o Conciliador 2.0 mudar, um aviso aparece ao entrar nele, uma vez só. A lista completa fica na aba " +
+      "Atualizações.",
+    onde: "Conciliador 2.0 › Atualizações",
+  },
+  {
+    id: "2026-12-06-aplicar-iguais",
+    data: "2026-12-06",
+    tipo: "correcao",
+    titulo: "\"Aplicar aos iguais\" e \"Criar regra\" agem na hora",
+    texto: "Antes, marcar a opção depois de escolher a conta não fazia nada. Agora, ao marcar \"Aplicar aos iguais\", as outras linhas " +
+      "com o mesmo histórico recebem a conta na hora; ao marcar \"Criar regra\", a regra é gravada na hora. Uma mensagem confirma.",
+    onde: "Conciliador 2.0 › Conciliação › Opções da linha",
+  },
+  {
+    id: "2026-12-06-conta-banco",
+    data: "2026-12-06",
+    tipo: "melhoria",
+    titulo: "Conta contábil do banco mostra só contas de banco",
+    texto: "Ao digitar a conta contábil do banco, a lista sugere só as contas do grupo de bancos do plano (ex.: BANCOS C/ MOVIMENTO), " +
+      "e não o plano inteiro.",
+    onde: "Conciliador 2.0 › Conciliação › Conta contábil do banco",
+  },
+  {
+    id: "2026-12-06-valor-impostos",
+    data: "2026-12-06",
+    tipo: "correcao",
+    titulo: "Valor da planilha de Impostos como número",
+    texto: "A coluna Valor da planilha de Impostos vinha com formato de moeda e era preciso trocar a formatação no Excel. " +
+      "Agora vem como número simples (ex.: 1856.47), pronto para o Alterdata.",
+    onde: "Conciliador 2.0 › Impostos › Gerar planilha",
+  },
+  {
+    id: "2026-12-06-saldo-ofx-salvar",
+    data: "2026-12-06",
+    tipo: "melhoria",
+    titulo: "Aviso do saldo do OFX mais claro e Salvar sempre disponível",
+    texto: "O aviso do saldo do OFX agora mostra o valor e a data, e some quando os saldos do período são preenchidos. " +
+      "O botão Salvar conciliação fica sempre ativo (gerar o Alterdata já salva). O botão Gerar Excel foi retirado.",
+    onde: "Conciliador 2.0 › Conciliação",
+  },
+  {
+    id: "2026-12-05-conciliador-2",
+    data: "2026-12-05",
+    tipo: "novidade",
+    titulo: "Conciliador 2.0 dentro do Painel",
+    texto: "O Conciliador de Extratos passou a funcionar dentro do Painel, com o mesmo login: conciliação de extratos (OFX, PDF, " +
+      "Excel, CSV), regras, histórico, empresas, plano de contas, leitura de documentos e Impostos → Alterdata. Os dados da " +
+      "JSP foram trazidos do Conciliador Web.",
+    onde: "Menu › Conciliador 2.0",
+  },
+];
+
+/** Quantas aparecem no aviso de uma vez; o resto fica na página Atualizações. */
+export const LIMITE_AVISO = 5;
+
+export function naoVistas(vistos: string[] | null): Novidade[] {
+  const ja = new Set(vistos ?? []);
+  return CATALOGO.filter((n) => !ja.has(n.id));
+}
+
+export const dataBr = (d: string) => d.split("-").reverse().join("/");
