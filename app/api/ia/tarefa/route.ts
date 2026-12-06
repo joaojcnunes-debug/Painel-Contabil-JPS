@@ -9,7 +9,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { AcessoNegado, contextoDaSessao } from "@/lib/ia/contexto";
-import { claude, FALLBACK, MODELO_CLAUDE } from "@/lib/ia/claude";
+import { claude, FALLBACK, mensagemErroAPI, MODELO_CLAUDE } from "@/lib/ia/claude";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, erro: e.message }, { status: e.status });
     }
     if (e instanceof Anthropic.APIError) {
-      return NextResponse.json({ ok: false, erro: `Erro na API do Claude (${e.status ?? "rede"}).` }, { status: 502 });
+      return NextResponse.json({ ok: false, erro: mensagemErroAPI(e) }, { status: 502 });
     }
     return NextResponse.json({ ok: false, erro: (e as Error).message }, { status: 500 });
   }
