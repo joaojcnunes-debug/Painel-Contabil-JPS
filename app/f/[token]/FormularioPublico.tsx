@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
-import { PRIORIDADES, type PrioridadeTarefa } from "@/lib/gestao/types";
+// Formulário público antigo — troca pela versão nova da Gestão na Etapa 4.
+type PrioridadeTarefa = "Baixa" | "Media" | "Alta" | "Urgente";
+const PRIORIDADES: PrioridadeTarefa[] = ["Baixa", "Media", "Alta", "Urgente"];
 
 type Form = {
   titulo: string;

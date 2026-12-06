@@ -1,202 +1,186 @@
 "use client";
 
 import { useMemo } from "react";
-import {
-  BarChart,
-  Bar,
-  Cell,
-  PieChart,
-  Pie,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Legend,
-} from "recharts";
-import type { GestaoStatus, GestaoTarefa, PrioridadeTarefa } from "@/lib/gestao/types";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, Cell, PieChart, Pie, ResponsiveContainer } from "recharts";
+import { CheckCircle2, AlertTriangle, ListTodo, Target, Clock } from "lucide-react";
+import { PRIORIDADES, formatarDuracao, type GestaoTarefa, type GestaoStatus } from "@/lib/hooks/useGestao";
+import { nomesResponsaveis } from "@/lib/gestao/responsaveis";
+import { contarConcluidas } from "@/lib/gestao/contagem-concluidas";
 
-type Props = {
-  status: GestaoStatus[];
+function diasAte(iso: string): number {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  return Math.round((new Date(iso + "T00:00:00").getTime() - hoje.getTime()) / 86_400_000);
+}
+
+function Kpi({ icon, label, valor, cor }: { icon: React.ReactNode; label: string; valor: string | number; cor: string }) {
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
+        <span style={{ color: cor }}>{icon}</span> {label}
+      </div>
+      <p className="mt-1 text-2xl font-bold text-gray-900">{valor}</p>
+    </div>
+  );
+}
+
+function Card({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <p className="mb-3 text-sm font-semibold text-gray-800">{titulo}</p>
+      {children}
+    </div>
+  );
+}
+
+export default function PainelGestao({
+  tarefas,
+  contagem,
+  carregandoSubs = false,
+  statuses,
+  tempoPorTarefa,
+}: {
   tarefas: GestaoTarefa[];
-};
+  /** Tarefas + subtarefas pela regra da contagem (lib/gestao/contagem-concluidas.ts): subtarefa feita vale 1. */
+  contagem: GestaoTarefa[];
+  carregandoSubs?: boolean;
+  statuses: GestaoStatus[];
+  tempoPorTarefa: Map<string, number>;
+}) {
+  const statusMap = useMemo(() => new Map(statuses.map((s) => [s.slug, s])), [statuses]);
 
-const CORES_PRIORIDADE_HEX: Record<PrioridadeTarefa, string> = {
-  Baixa: "#94a3b8",
-  Media: "#3b82f6",
-  Alta: "#f59e0b",
-  Urgente: "#ef4444",
-};
+  const regra = useMemo(() => contarConcluidas(contagem, statuses), [contagem, statuses]);
+  const total = regra.total;
+  const concluidas = regra.concluidas;
+  const porPessoaConcl = regra.porPessoa.slice(0, 10);
+  const atrasadas = tarefas.filter((t) => t.prazo && diasAte(t.prazo) < 0 && statusMap.get(t.status)?.tipo !== "concluido").length;
+  const pontosTotal = tarefas.reduce((s, t) => s + (t.pontos ?? 0), 0);
+  const tempoTotal = tarefas.reduce((s, t) => s + (tempoPorTarefa.get(t.id_tarefa) ?? 0), 0);
 
-export function PainelGestao({ status, tarefas }: Props) {
-  const hoje = new Date().toISOString().slice(0, 10);
-  const semana = new Date();
-  semana.setDate(semana.getDate() + 7);
-  const semanaIso = semana.toISOString().slice(0, 10);
+  const porStatus = useMemo(
+    () => statuses.map((s) => ({ nome: s.nome, valor: tarefas.filter((t) => t.status === s.slug).length, cor: s.cor })).filter((d) => d.valor > 0),
+    [statuses, tarefas],
+  );
 
-  const total = tarefas.length;
-  const concluidas = useMemo(() => {
-    const slugsConcluidos = new Set(
-      status.filter((s) => s.tipo === "concluido").map((s) => s.slug)
-    );
-    return tarefas.filter((t) => slugsConcluidos.has(t.status)).length;
-  }, [tarefas, status]);
-  const atrasadas = tarefas.filter(
-    (t) => t.prazo && t.prazo < hoje && !status.find((s) => s.slug === t.status && s.tipo === "concluido")
-  ).length;
-  const semanaConta = tarefas.filter(
-    (t) => t.prazo && t.prazo >= hoje && t.prazo <= semanaIso
-  ).length;
+  const porPrioridade = useMemo(
+    () => PRIORIDADES.map((p) => ({ nome: p.label, valor: tarefas.filter((t) => t.prioridade === p.value).length, cor: p.cor })).filter((d) => d.valor > 0),
+    [tarefas],
+  );
 
-  // Por status
-  const dadosStatus = useMemo(() => {
-    return status.map((s) => ({
-      nome: s.nome,
-      qtd: tarefas.filter((t) => t.status === s.slug).length,
-      cor: s.cor,
-    }));
-  }, [status, tarefas]);
-
-  // Por prioridade
-  const dadosPrio = useMemo(() => {
-    const arr: PrioridadeTarefa[] = ["Baixa", "Media", "Alta", "Urgente"];
-    return arr.map((p) => ({
-      nome: p,
-      qtd: tarefas.filter((t) => t.prioridade === p).length,
-      cor: CORES_PRIORIDADE_HEX[p],
-    }));
+  const porResponsavel = useMemo(() => {
+    const m = new Map<string, number>();
+    // v295: tarefa com vários responsáveis conta para cada um.
+    for (const t of tarefas) {
+      const nomes = nomesResponsaveis(t.responsavel);
+      for (const k of nomes.length ? nomes : ["Sem responsável"]) m.set(k, (m.get(k) ?? 0) + 1);
+    }
+    return [...m.entries()].map(([nome, valor]) => ({ nome, valor })).sort((a, b) => b.valor - a.valor).slice(0, 10);
   }, [tarefas]);
 
-  // Por responsável (top 8 com mais tarefas)
-  const dadosResp = useMemo(() => {
+  const tempoPorResp = useMemo(() => {
     const m = new Map<string, number>();
     for (const t of tarefas) {
-      const r = t.responsavel ?? "(sem)";
-      m.set(r, (m.get(r) ?? 0) + 1);
+      const seg = tempoPorTarefa.get(t.id_tarefa) ?? 0;
+      if (seg <= 0) continue;
+      const nomes = nomesResponsaveis(t.responsavel);
+      for (const k of nomes.length ? nomes : ["Sem responsável"]) m.set(k, (m.get(k) ?? 0) + seg);
     }
-    return Array.from(m.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
-      .map(([nome, qtd]) => ({ nome, qtd }));
-  }, [tarefas]);
+    return [...m.entries()].map(([nome, seg]) => ({ nome, horas: +(seg / 3600).toFixed(1) })).sort((a, b) => b.horas - a.horas).slice(0, 10);
+  }, [tarefas, tempoPorTarefa]);
+
+  if (total === 0) {
+    return <p className="mt-8 text-center text-sm text-gray-400">Nenhuma tarefa nesta lista para exibir no painel.</p>;
+  }
 
   return (
-    <div className="space-y-4">
-      {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Kpi label="Tarefas" value={String(total)} tone="neutro" />
-        <Kpi
-          label="Concluídas"
-          value={`${concluidas}${total > 0 ? ` (${Math.round((concluidas / total) * 100)}%)` : ""}`}
-          tone="positivo"
-        />
-        <Kpi
-          label="Atrasadas"
-          value={String(atrasadas)}
-          tone={atrasadas > 0 ? "critico" : "positivo"}
-        />
-        <Kpi label="Prazo esta semana" value={String(semanaConta)} tone="aviso" />
+    <div className="mt-5 space-y-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <Kpi icon={<ListTodo className="size-4" />} label="Total (com subtarefas)" valor={carregandoSubs ? "…" : total} cor="#0ea5e9" />
+        <Kpi icon={<CheckCircle2 className="size-4" />} label="Concluídas (com subtarefas)" valor={carregandoSubs ? "…" : `${concluidas} (${total ? Math.round((concluidas / total) * 100) : 0}%)`} cor="#16a34a" />
+        <Kpi icon={<AlertTriangle className="size-4" />} label="Atrasadas" valor={atrasadas} cor="#D32F2F" />
+        <Kpi icon={<Target className="size-4" />} label="Pontos" valor={pontosTotal} cor="#6366f1" />
+        <Kpi icon={<Clock className="size-4" />} label="Tempo" valor={tempoTotal > 0 ? formatarDuracao(tempoTotal) : "—"} cor="#0891b2" />
       </div>
 
-      {/* Gráficos */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <ChartBox titulo="Por status">
-          <ResponsiveContainer width="100%" height={200}>
-            <PieChart>
-              <Pie
-                data={dadosStatus}
-                dataKey="qtd"
-                nameKey="nome"
-                cx="50%"
-                cy="50%"
-                outerRadius={70}
-                label={(entry: { qtd: number }) =>
-                  entry.qtd > 0 ? entry.qtd : ""
-                }
-              >
-                {dadosStatus.map((d, i) => (
-                  <Cell key={i} fill={d.cor} />
-                ))}
-              </Pie>
-              <Tooltip />
-              <Legend
-                verticalAlign="bottom"
-                iconType="circle"
-                wrapperStyle={{ fontSize: 11 }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-        </ChartBox>
-
-        <ChartBox titulo="Por prioridade">
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={dadosPrio}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E5E1D5" />
-              <XAxis dataKey="nome" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="qtd" radius={[4, 4, 0, 0]}>
-                {dadosPrio.map((d, i) => (
-                  <Cell key={i} fill={d.cor} />
-                ))}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card titulo="Tarefas por status">
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={porStatus} margin={{ top: 4, right: 8, left: -20, bottom: 4 }}>
+              <XAxis dataKey="nome" tick={{ fontSize: 11 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+              <Tooltip cursor={{ fill: "var(--surface-3)" }} contentStyle={{ borderRadius: 8, border: "1px solid var(--border-app)", background: "var(--surface)", color: "var(--text-strong)", fontSize: 12 }} />
+              <Bar dataKey="valor" name="Tarefas" radius={[4, 4, 0, 0]}>
+                {porStatus.map((d) => <Cell key={d.nome} fill={d.cor} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-        </ChartBox>
+        </Card>
 
-        <ChartBox titulo="Top responsáveis">
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={dadosResp} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" stroke="#E5E1D5" />
-              <XAxis type="number" tick={{ fontSize: 10 }} allowDecimals={false} />
-              <YAxis
-                type="category"
-                dataKey="nome"
-                tick={{ fontSize: 10 }}
-                width={110}
-              />
+        <Card titulo="Por prioridade">
+          <ResponsiveContainer width="100%" height={240}>
+            <PieChart>
+              <Pie data={porPrioridade} dataKey="valor" nameKey="nome" innerRadius={50} outerRadius={90} paddingAngle={2}>
+                {porPrioridade.map((d) => <Cell key={d.nome} fill={d.cor} />)}
+              </Pie>
               <Tooltip />
-              <Bar dataKey="qtd" fill="#2A6B4E" radius={[0, 4, 4, 0]} />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="mt-2 flex flex-wrap justify-center gap-3">
+            {porPrioridade.map((d) => (
+              <span key={d.nome} className="flex items-center gap-1 text-xs text-gray-600">
+                <span className="size-2.5 rounded-full" style={{ background: d.cor }} /> {d.nome} ({d.valor})
+              </span>
+            ))}
+          </div>
+        </Card>
+
+        <Card titulo="Por responsável">
+          <ResponsiveContainer width="100%" height={Math.max(140, porResponsavel.length * 32)}>
+            <BarChart data={porResponsavel} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
+              <YAxis type="category" dataKey="nome" width={110} tick={{ fontSize: 11 }} />
+              <Tooltip cursor={{ fill: "var(--surface-3)" }} contentStyle={{ borderRadius: 8, border: "1px solid var(--border-app)", background: "var(--surface)", color: "var(--text-strong)", fontSize: 12 }} />
+              <Bar dataKey="valor" name="Tarefas" fill="#0ea5e9" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </ChartBox>
-      </div>
-    </div>
-  );
-}
+        </Card>
 
-function Kpi({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: string;
-  tone: "neutro" | "positivo" | "aviso" | "critico";
-}) {
-  const cls =
-    tone === "critico"
-      ? "text-red-alert"
-      : tone === "aviso"
-        ? "text-amber-700"
-        : tone === "positivo"
-          ? "text-verde-dark"
-          : "text-gray-800";
-  return (
-    <div className="bg-white border border-card-border rounded-xl p-4">
-      <div className="text-[10px] uppercase tracking-wide text-gray-500">{label}</div>
-      <div className={`mt-2 text-2xl font-bold ${cls}`}>{value}</div>
-    </div>
-  );
-}
+        <Card titulo="Concluídas por pessoa">
+          <p className="-mt-2 mb-3 text-xs text-gray-400">
+            Subtarefa feita vale uma tarefa feita e conta para o responsável dela (sem responsável, para o da tarefa-mãe).
+            {regra.subtarefasConcluidas > 0 && ` ${regra.subtarefasConcluidas} das ${concluidas} são subtarefas.`}
+          </p>
+          {carregandoSubs ? (
+            <p className="py-8 text-center text-sm text-gray-400">Carregando subtarefas…</p>
+          ) : porPessoaConcl.length === 0 ? (
+            <p className="py-8 text-center text-sm text-gray-400">Nada concluído nesta lista ainda.</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={Math.max(140, porPessoaConcl.length * 32)}>
+              <BarChart data={porPessoaConcl} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
+                <YAxis type="category" dataKey="nome" width={110} tick={{ fontSize: 11 }} />
+                <Tooltip cursor={{ fill: "var(--surface-3)" }} contentStyle={{ borderRadius: 8, border: "1px solid var(--border-app)", background: "var(--surface)", color: "var(--text-strong)", fontSize: 12 }} />
+                <Bar dataKey="concluidas" name="Concluídas" fill="#16a34a" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </Card>
 
-function ChartBox({ titulo, children }: { titulo: string; children: React.ReactNode }) {
-  return (
-    <div className="bg-white border border-card-border rounded-xl p-3">
-      <div className="text-[10px] uppercase tracking-wide text-gray-500 mb-1">
-        {titulo}
+        <Card titulo="Tempo por responsável (h)">
+          {tempoPorResp.length === 0 ? (
+            <p className="py-8 text-center text-sm text-gray-400">Sem tempo registrado nesta lista.</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={Math.max(140, tempoPorResp.length * 32)}>
+              <BarChart data={tempoPorResp} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+                <XAxis type="number" tick={{ fontSize: 11 }} />
+                <YAxis type="category" dataKey="nome" width={110} tick={{ fontSize: 11 }} />
+                <Tooltip cursor={{ fill: "var(--surface-3)" }} contentStyle={{ borderRadius: 8, border: "1px solid var(--border-app)", background: "var(--surface)", color: "var(--text-strong)", fontSize: 12 }} formatter={(v) => [`${v} h`, "Tempo"]} />
+                <Bar dataKey="horas" name="Horas" fill="#0891b2" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </Card>
       </div>
-      {children}
     </div>
   );
 }

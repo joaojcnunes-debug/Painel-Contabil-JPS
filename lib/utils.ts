@@ -1,5 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { format, parseISO } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -41,4 +43,12 @@ export function gerarId(prefixo = "ID"): string {
     .join("")
     .toUpperCase();
   return `${prefixo}-${hex}`;
+}
+
+/** Data formatada (padrão dd/MM/yyyy) — usada pela Gestão. */
+export function fmtData(value: string | Date | null | undefined, pattern = "dd/MM/yyyy"): string {
+  if (!value) return "—";
+  const date = value instanceof Date ? value : parseISO(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return format(date, pattern, { locale: ptBR });
 }
