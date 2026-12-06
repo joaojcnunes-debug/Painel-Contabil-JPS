@@ -1,7 +1,7 @@
 "use client";
 
 import Modal from "@/components/gestao/ui/Modal";
-import { formatarDuracao, totalSegundos, iniciais, type GestaoTempo } from "@/lib/hooks/useGestao";
+import { formatarDuracao, totalSegundos, iniciais, usePessoasMencao, type GestaoTempo } from "@/lib/hooks/useGestao";
 
 export default function TempoRelatorioModal({
   open,
@@ -13,6 +13,9 @@ export default function TempoRelatorioModal({
   entries: GestaoTempo[];
 }) {
   const total = totalSegundos(entries);
+  // Mostra o nome da pessoa (o registro de tempo guarda só o e-mail); sem cadastro, fica o e-mail.
+  const { data: pessoas = [] } = usePessoasMencao(open);
+  const nomeDe = (email: string) => pessoas.find((p) => p.email === email.trim().toLowerCase())?.nome ?? email;
   const porUser = new Map<string, GestaoTempo[]>();
   for (const e of entries) {
     if (!porUser.has(e.usuario_email)) porUser.set(e.usuario_email, []);
@@ -32,8 +35,8 @@ export default function TempoRelatorioModal({
           <div className="space-y-1">
             {linhas.map((l) => (
               <div key={l.email} className="flex items-center gap-2 text-sm">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-marca-light text-[10px] font-bold text-marca-primary">{iniciais(l.email)}</span>
-                <span className="min-w-0 flex-1 truncate text-gray-700">{l.email}</span>
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-marca-light text-[10px] font-bold text-marca-primary">{iniciais(nomeDe(l.email))}</span>
+                <span className="min-w-0 flex-1 truncate text-gray-700" title={l.email}>{nomeDe(l.email)}</span>
                 <span className="font-medium text-gray-600">{formatarDuracao(l.seg)}</span>
               </div>
             ))}
