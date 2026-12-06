@@ -23,7 +23,9 @@ export function claude(): Anthropic {
       "ANTHROPIC_API_KEY não configurada. Cadastre a chave nas variáveis de ambiente da Vercel."
     );
   }
-  cliente ??= new Anthropic();
+  // Cada chamada à API tem no máximo 2 min e 1 nova tentativa, para a resposta
+  // (ou o erro) chegar antes do limite da função na Vercel.
+  cliente ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   return cliente;
 }
 
@@ -90,7 +92,9 @@ export async function conversar(
     ...FALLBACK,
   });
 
-  const final = await runner.done();
+  // runUntilDone() é quem roda o loop; done() só espera alguém iterar o runner
+  // (sem isso a requisição ficava parada até o timeout de 300 s da Vercel).
+  const final = await runner.runUntilDone();
   const alterou = usadas.some((n) => FERRAMENTAS.find((f) => f.nome === n)?.escrita);
 
   if (final.stop_reason === "refusal") {

@@ -55,23 +55,35 @@ export function AssistenteIA() {
     setMsgs(historico);
     setTexto("");
     setCarregando(true);
+    // Nunca fica girando para sempre: depois de 3 min desiste com mensagem clara.
+    const ctrl = new AbortController();
+    const limite = setTimeout(() => ctrl.abort(), 180_000);
     try {
       const r = await fetch("/api/ia/chat", {
         method: "POST",
+        signal: ctrl.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           pagina: pathname,
           mensagens: historico.filter((m) => !m.erro).map(({ role, content }) => ({ role, content })),
         }),
       });
-      const j = await r.json().catch(() => ({ ok: false, erro: `Erro ${r.status}` }));
+      const j = await r.json().catch(() => ({
+        ok: false,
+        erro: r.status === 504 ? "O Claude demorou demais para responder. Tente de novo." : `Erro ${r.status}`,
+      }));
       if (!j.ok) throw new Error(j.erro ?? "Falha ao falar com o Claude");
       setMsgs((m) => [...m, { role: "assistant", content: j.texto }]);
       // O Claude mexeu em dados: recarrega o que estiver na tela.
       if (j.alterou) qc.invalidateQueries();
     } catch (e) {
-      setMsgs((m) => [...m, { role: "assistant", content: (e as Error).message, erro: true }]);
+      const msg =
+        (e as Error).name === "AbortError"
+          ? "O Claude demorou demais para responder. Tente de novo."
+          : (e as Error).message;
+      setMsgs((m) => [...m, { role: "assistant", content: msg, erro: true }]);
     } finally {
+      clearTimeout(limite);
       setCarregando(false);
     }
   }
