@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { Plus, X, Loader2 } from "lucide-react";
 import { useUserStore } from "@/lib/store";
 import { useSalvarTarefa, useRegistrarAtividade, useCamposQuadro, type PrioridadeTarefa, type StatusTarefa } from "@/lib/hooks/useGestao";
-import { CAMPO_PRODUTOS_ID, REGIOES, comRegiao } from "@/lib/gestao/regiao-produtos";
+import { CAMPO_PRODUTOS_ID, REGIAO_PRODUTOS_LIGADO, REGIOES, comRegiao } from "@/lib/gestao/regiao-produtos";
 import ListaSuspensaMultipla from "@/components/gestao/ListaSuspensaMultipla";
 
 // 17/11/2026 (pedido do usuário): Região obrigatória em toda tarefa. A última escolhida fica lembrada neste navegador,
@@ -52,7 +52,7 @@ export default function NovaTarefaRapida({ idQuadro, status, prioridade, ordem }
   const registrarAtiv = useRegistrarAtividade();
   const userNome = useUserStore((s) => s.user?.nome ?? null);
   const caixaRef = useRef<HTMLTextAreaElement>(null);
-  const { data: campos = [] } = useCamposQuadro(aberto ? idQuadro : null);
+  const { data: campos = [] } = useCamposQuadro(REGIAO_PRODUTOS_LIGADO && aberto ? idQuadro : null);
   const campoProdutos = campos.find((c) => c.id === CAMPO_PRODUTOS_ID) ?? null;
   const [produtos, setProdutos] = useState<string[]>([]);
 
@@ -64,15 +64,15 @@ export default function NovaTarefaRapida({ idQuadro, status, prioridade, ordem }
   async function criar() {
     const t = titulo.trim();
     if (!t || salvar.isPending) return;
-    if (!regiao) {
+    if (REGIAO_PRODUTOS_LIGADO && !regiao) {
       toast.error("Escolha a Região da tarefa.");
       regiaoRef.current?.focus();
       return;
     }
     try {
       const id = await salvar.mutateAsync({
-        id_quadro: idQuadro, titulo: t, status, prioridade: prioridade ?? "Media", ordem, etiquetas: comRegiao([], regiao),
-        ...(campoProdutos && produtos.length ? { campos: { [CAMPO_PRODUTOS_ID]: produtos } } : {}),
+        id_quadro: idQuadro, titulo: t, status, prioridade: prioridade ?? "Media", ordem, etiquetas: REGIAO_PRODUTOS_LIGADO ? comRegiao([], regiao) : [],
+        ...(REGIAO_PRODUTOS_LIGADO && campoProdutos && produtos.length ? { campos: { [CAMPO_PRODUTOS_ID]: produtos } } : {}),
       });
       registrarAtiv.mutate({ id_tarefa: id, ator: userNome, eventos: [{ acao: "criada" }] });
       setTitulo("");
@@ -116,6 +116,7 @@ export default function NovaTarefaRapida({ idQuadro, status, prioridade, ordem }
         aria-label="Título da nova tarefa"
         className="w-full resize-none rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-sm shadow-sm focus:border-marca-primary focus:outline-none focus:ring-1 focus:ring-marca-primary/30 disabled:opacity-60"
       />
+      {REGIAO_PRODUTOS_LIGADO && (
       <select
         ref={regiaoRef}
         value={regiao}
@@ -137,7 +138,8 @@ export default function NovaTarefaRapida({ idQuadro, status, prioridade, ordem }
         <option value="">Região (obrigatória)…</option>
         {REGIOES.map((r) => <option key={r.tag} value={r.tag}>{r.label}</option>)}
       </select>
-      {campoProdutos && (
+      )}
+      {REGIAO_PRODUTOS_LIGADO && campoProdutos && (
         <div title="Produtos (as automações de roteamento usam este campo)">
           <ListaSuspensaMultipla opcoes={campoProdutos.opcoes ?? []} valor={produtos} onChange={setProdutos} disabled={salvar.isPending} />
           {!produtos.length && <p className="mt-0.5 text-[11px] text-amber-700">Sem Produtos, o roteamento para a unidade não roda ao concluir.</p>}
@@ -147,7 +149,7 @@ export default function NovaTarefaRapida({ idQuadro, status, prioridade, ordem }
         <button
           type="button"
           onClick={criar}
-          disabled={!titulo.trim() || !regiao || salvar.isPending}
+          disabled={!titulo.trim() || (REGIAO_PRODUTOS_LIGADO && !regiao) || salvar.isPending}
           className="inline-flex items-center gap-1.5 rounded-md bg-marca-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-marca-accent disabled:opacity-50"
         >
           {salvar.isPending && <Loader2 className="size-3.5 animate-spin" />} Adicionar

@@ -315,7 +315,7 @@ export default function ComentariosTarefa({
             return (
               <div key={item.key} className={`group flex items-start gap-3 ${meu ? "flex-row-reverse" : ""}`}>
                 <AvatarPessoa nome={item.ator ?? "?"} className="size-9 shrink-0 text-xs" />
-                <div className={`min-w-0 max-w-[80%] rounded-md px-5 py-3 ${meu ? "bg-sky-100" : "bg-gray-100"} ${atribuido && !resolvido ? "ring-1 ring-amber-300" : ""}`}>
+                <div className={`min-w-0 max-w-[80%] rounded-md px-5 py-3 ${meu ? "bg-marca-light" : "bg-gray-100"} ${atribuido && !resolvido ? "ring-1 ring-amber-300" : ""}`}>
                   <p className="flex flex-wrap items-baseline gap-x-2 text-[11px] font-semibold uppercase tracking-wide">
                     <span className="font-bold text-gray-800">{item.ator ?? "—"}</span>
                     <span className="text-gray-400" title={dataHora(item.created_at)}>{quandoComentario(item.created_at, agora)}</span>

@@ -1086,7 +1086,7 @@ export default function GestaoChabraPage() {
               {configOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setConfigOpen(false)} />
-                  <div className="absolute right-0 z-40 mt-1 w-44 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+                  <div className="absolute right-0 z-40 mt-1 w-56 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
                     {/* v381 (0.3.352): Status e Campos personalizados são do Gestor da lista (o banco também exige). */}
                     {podeConfigurarAvancado && (
                       <button type="button" onClick={() => { setConfigOpen(false); setManagerOpen(true); }} className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"><SlidersHorizontal className="size-4 text-gray-400" /> Status</button>

@@ -145,7 +145,7 @@ function CampoAnexo({ arquivos, onChange }: { arquivos: File[]; onChange: (f: Fi
         onDragOver={(e) => { e.preventDefault(); setArrastando(true); }}
         onDragLeave={() => setArrastando(false)}
         onDrop={(e) => { e.preventDefault(); setArrastando(false); adicionar(e.dataTransfer.files); }}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-3 py-6 text-center transition-colors ${arrastando ? "border-[#0ea5e9] bg-sky-50" : "border-gray-300 hover:border-[#0ea5e9]"}`}
+        className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-3 py-6 text-center transition-colors ${arrastando ? "border-[#4A5326] bg-marca-light" : "border-gray-300 hover:border-[#4A5326]"}`}
       >
         <Upload className="size-5 text-gray-400" />
         <p className="text-sm font-medium text-gray-600">Solte aqui os arquivos</p>
@@ -174,7 +174,7 @@ function CampoAnexo({ arquivos, onChange }: { arquivos: File[]; onChange: (f: Fi
   );
 }
 
-const inputCls = "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#0ea5e9] focus:outline-none focus:ring-1 focus:ring-[#0ea5e9]";
+const inputCls = "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#4A5326] focus:outline-none focus:ring-1 focus:ring-[#4A5326]";
 
 /**
  * Múltipla escolha como lista fechada (ex.: "Produtos (T.I)"): as opções só aparecem ao abrir,
@@ -216,9 +216,9 @@ function CampoMultipla({ opcoes, valor, onChange }: { opcoes: string[]; valor: s
         <div className="flex flex-1 flex-wrap gap-1.5">
           {valor.length === 0 && <span className="text-gray-400">Selecione…</span>}
           {valor.map((o) => (
-            <span key={o} className="inline-flex items-center gap-1 rounded-full bg-[#0ea5e9]/10 py-0.5 pl-2 pr-1 text-xs font-medium text-[#0ea5e9]">
+            <span key={o} className="inline-flex items-center gap-1 rounded-full bg-[#4A5326]/10 py-0.5 pl-2 pr-1 text-xs font-medium text-[#4A5326]">
               {o}
-              <button type="button" aria-label={`Remover ${o}`} onClick={(e) => { e.stopPropagation(); alternar(o); }} className="rounded-full p-0.5 hover:bg-[#0ea5e9]/15">
+              <button type="button" aria-label={`Remover ${o}`} onClick={(e) => { e.stopPropagation(); alternar(o); }} className="rounded-full p-0.5 hover:bg-[#4A5326]/15">
                 <X className="size-3" />
               </button>
             </span>
@@ -238,7 +238,7 @@ function CampoMultipla({ opcoes, valor, onChange }: { opcoes: string[]; valor: s
                 else if (e.key === "Enter") { e.preventDefault(); if (filtradas.length === 1) { alternar(filtradas[0]); setBusca(""); } }
               }}
               placeholder="Buscar…"
-              className="w-full rounded-md border border-gray-200 px-2 py-1.5 text-sm focus:border-[#0ea5e9] focus:outline-none"
+              className="w-full rounded-md border border-gray-200 px-2 py-1.5 text-sm focus:border-[#4A5326] focus:outline-none"
             />
           </div>
           <ul className="max-h-60 overflow-y-auto py-1">
@@ -246,8 +246,8 @@ function CampoMultipla({ opcoes, valor, onChange }: { opcoes: string[]; valor: s
               const marcado = valor.includes(o);
               return (
                 <li key={o}>
-                  <button type="button" onClick={() => alternar(o)} className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-gray-50 ${marcado ? "font-medium text-[#0ea5e9]" : "text-gray-700"}`}>
-                    <span className={`flex size-4 shrink-0 items-center justify-center rounded border ${marcado ? "border-[#0ea5e9] bg-[#0ea5e9] text-white" : "border-gray-300"}`}>
+                  <button type="button" onClick={() => alternar(o)} className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-gray-50 ${marcado ? "font-medium text-[#4A5326]" : "text-gray-700"}`}>
+                    <span className={`flex size-4 shrink-0 items-center justify-center rounded border ${marcado ? "border-[#4A5326] bg-[#4A5326] text-white" : "border-gray-300"}`}>
                       {marcado && <Check className="size-3" />}
                     </span>
                     {o}
@@ -276,7 +276,7 @@ function CampoCaixas({ opcoes, valor, onChange }: { opcoes: string[]; valor: str
       {opcoes.length > 4 && (
         <div className="mb-1 flex items-center justify-between px-2 text-[11px] text-gray-500">
           <span>{valor.length} de {opcoes.length} marcada(s)</span>
-          <button type="button" onClick={() => onChange(todas ? [] : [...opcoes])} className="font-medium text-[#0ea5e9] hover:underline">
+          <button type="button" onClick={() => onChange(todas ? [] : [...opcoes])} className="font-medium text-[#4A5326] hover:underline">
             {todas ? "Desmarcar todas" : "Marcar todas"}
           </button>
         </div>
@@ -288,7 +288,7 @@ function CampoCaixas({ opcoes, valor, onChange }: { opcoes: string[]; valor: str
               type="checkbox"
               checked={valor.includes(o)}
               onChange={() => alternar(o)}
-              className="size-4 shrink-0 rounded border-gray-300 accent-[#0ea5e9]"
+              className="size-4 shrink-0 rounded border-gray-300 accent-[#4A5326]"
             />
             <span className="text-sm text-gray-700">{o}</span>
           </label>
@@ -403,7 +403,7 @@ export default function FormularioPublico({ token, embutido = false, onEnviado }
               <p className="mt-3 text-lg font-semibold text-gray-800">Solicitação enviada!</p>
               <p className="mt-1 text-sm text-gray-500">Recebemos sua solicitação. Obrigado.</p>
               {avisoEnvio && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-left text-sm text-amber-800">{avisoEnvio}</p>}
-              <button type="button" onClick={() => { setEnviado(false); setAvisoEnvio(null); setArquivos({}); setTitulo(""); setDescricao(""); setPrazo(""); if (def) setRespostas(respostasIniciais(def)); }} className="mt-4 text-sm font-medium text-[#0ea5e9] hover:underline">
+              <button type="button" onClick={() => { setEnviado(false); setAvisoEnvio(null); setArquivos({}); setTitulo(""); setDescricao(""); setPrazo(""); if (def) setRespostas(respostasIniciais(def)); }} className="mt-4 text-sm font-medium text-[#4A5326] hover:underline">
                 Enviar outra
               </button>
             </div>
@@ -497,7 +497,7 @@ export default function FormularioPublico({ token, embutido = false, onEnviado }
 
               {erro && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{erro}</p>}
 
-              <button type="submit" disabled={enviando} className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0ea5e9] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#00553f] disabled:opacity-60">
+              <button type="submit" disabled={enviando} className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#4A5326] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#00553f] disabled:opacity-60">
                 {enviando ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Enviar solicitação
               </button>
             </form>
@@ -516,7 +516,7 @@ export default function FormularioPublico({ token, embutido = false, onEnviado }
       {/* 0.3.252 (do Painel): era max-w-lg (512 px) e as caixas de múltipla escolha ficavam espremidas. */}
       <div className="mx-auto max-w-3xl">
         <div className="mb-5 text-center">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#0b1e33] to-[#0ea5e9] text-2xl">🛡️</div>
+          <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#1C200C] to-[#4A5326] text-2xl">🛡️</div>
           <p className="mt-2 text-sm font-semibold text-[#00432F]">Chabra · Gestão</p>
         </div>
 

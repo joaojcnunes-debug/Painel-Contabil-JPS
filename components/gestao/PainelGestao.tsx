@@ -95,7 +95,7 @@ export default function PainelGestao({
   return (
     <div className="mt-5 space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Kpi icon={<ListTodo className="size-4" />} label="Total (com subtarefas)" valor={carregandoSubs ? "…" : total} cor="#0ea5e9" />
+        <Kpi icon={<ListTodo className="size-4" />} label="Total (com subtarefas)" valor={carregandoSubs ? "…" : total} cor="#4A5326" />
         <Kpi icon={<CheckCircle2 className="size-4" />} label="Concluídas (com subtarefas)" valor={carregandoSubs ? "…" : `${concluidas} (${total ? Math.round((concluidas / total) * 100) : 0}%)`} cor="#16a34a" />
         <Kpi icon={<AlertTriangle className="size-4" />} label="Atrasadas" valor={atrasadas} cor="#D32F2F" />
         <Kpi icon={<Target className="size-4" />} label="Pontos" valor={pontosTotal} cor="#6366f1" />
@@ -140,7 +140,7 @@ export default function PainelGestao({
               <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
               <YAxis type="category" dataKey="nome" width={110} tick={{ fontSize: 11 }} />
               <Tooltip cursor={{ fill: "var(--surface-3)" }} contentStyle={{ borderRadius: 8, border: "1px solid var(--border-app)", background: "var(--surface)", color: "var(--text-strong)", fontSize: 12 }} />
-              <Bar dataKey="valor" name="Tarefas" fill="#0ea5e9" radius={[0, 4, 4, 0]} />
+              <Bar dataKey="valor" name="Tarefas" fill="#4A5326" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </Card>

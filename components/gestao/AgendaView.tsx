@@ -101,7 +101,7 @@ export default function AgendaView({
           ))}
         </div>
         <p className="mt-1.5 text-[11px] text-gray-500">
-          Tarefas são os serviços; subtarefas (↳) são as etapas dentro deles, como a visita a uma empresa.
+          Tarefas são os serviços; subtarefas (↳) são as etapas dentro deles, como conferir um documento do cliente.
         </p>
       </div>
 

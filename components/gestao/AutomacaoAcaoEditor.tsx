@@ -184,7 +184,7 @@ export default function AutomacaoAcaoEditor({
           </optgroup>
         </select>
         {acao.alvo === "subtarefas" && (
-          <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700 ring-1 ring-sky-200"
+          <span className="rounded-full bg-marca-light px-2 py-0.5 text-[11px] font-medium text-marca-accent ring-1 ring-marca-border"
             title="Roda em cada subtarefa do cartão. O “só se…” desta ação é testado em cada uma (ex.: o nome da subtarefa contém PGR).">
             em cada subtarefa
           </span>

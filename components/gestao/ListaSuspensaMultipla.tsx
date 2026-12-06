@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { X, ChevronDown, Check } from "lucide-react";
 import { normalizarTexto } from "@/lib/busca/texto";
 
-const inputCls = "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#0ea5e9] focus:outline-none focus:ring-1 focus:ring-[#0ea5e9]";
+const inputCls = "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#4A5326] focus:outline-none focus:ring-1 focus:ring-[#4A5326]";
 
 /**
  * Múltipla escolha como lista fechada (ex.: Produtos): as opções só aparecem ao abrir,
@@ -42,7 +42,7 @@ export default function ListaSuspensaMultipla({ opcoes, valor, onChange, disable
       <div className={`${inputCls} flex min-h-[38px] flex-wrap items-center gap-1.5 bg-gray-50`}>
         {valor.length === 0 && <span className="text-gray-300">—</span>}
         {valor.map((o) => (
-          <span key={o} className="rounded-full bg-[#0ea5e9]/10 px-2 py-0.5 text-xs font-medium text-[#0ea5e9]">{o}</span>
+          <span key={o} className="rounded-full bg-[#4A5326]/10 px-2 py-0.5 text-xs font-medium text-[#4A5326]">{o}</span>
         ))}
       </div>
     );
@@ -60,9 +60,9 @@ export default function ListaSuspensaMultipla({ opcoes, valor, onChange, disable
         <div className="flex flex-1 flex-wrap gap-1.5">
           {valor.length === 0 && <span className="text-gray-400">Selecione…</span>}
           {valor.map((o) => (
-            <span key={o} className="inline-flex items-center gap-1 rounded-full bg-[#0ea5e9]/10 py-0.5 pl-2 pr-1 text-xs font-medium text-[#0ea5e9]">
+            <span key={o} className="inline-flex items-center gap-1 rounded-full bg-[#4A5326]/10 py-0.5 pl-2 pr-1 text-xs font-medium text-[#4A5326]">
               {o}
-              <button type="button" aria-label={`Remover ${o}`} onClick={(e) => { e.stopPropagation(); alternar(o); }} className="rounded-full p-0.5 hover:bg-[#0ea5e9]/15">
+              <button type="button" aria-label={`Remover ${o}`} onClick={(e) => { e.stopPropagation(); alternar(o); }} className="rounded-full p-0.5 hover:bg-[#4A5326]/15">
                 <X className="size-3" />
               </button>
             </span>
@@ -82,7 +82,7 @@ export default function ListaSuspensaMultipla({ opcoes, valor, onChange, disable
                 else if (e.key === "Enter") { e.preventDefault(); if (filtradas.length === 1) { alternar(filtradas[0]); setBusca(""); } }
               }}
               placeholder="Buscar…"
-              className="w-full rounded-md border border-gray-200 px-2 py-1.5 text-sm focus:border-[#0ea5e9] focus:outline-none"
+              className="w-full rounded-md border border-gray-200 px-2 py-1.5 text-sm focus:border-[#4A5326] focus:outline-none"
             />
           </div>
           <ul className="max-h-60 overflow-y-auto py-1">
@@ -90,8 +90,8 @@ export default function ListaSuspensaMultipla({ opcoes, valor, onChange, disable
               const marcado = valor.includes(o);
               return (
                 <li key={o}>
-                  <button type="button" onClick={() => alternar(o)} className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-gray-50 ${marcado ? "font-medium text-[#0ea5e9]" : "text-gray-700"}`}>
-                    <span className={`flex size-4 shrink-0 items-center justify-center rounded border ${marcado ? "border-[#0ea5e9] bg-[#0ea5e9] text-white" : "border-gray-300"}`}>
+                  <button type="button" onClick={() => alternar(o)} className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-gray-50 ${marcado ? "font-medium text-[#4A5326]" : "text-gray-700"}`}>
+                    <span className={`flex size-4 shrink-0 items-center justify-center rounded border ${marcado ? "border-[#4A5326] bg-[#4A5326] text-white" : "border-gray-300"}`}>
                       {marcado && <Check className="size-3" />}
                     </span>
                     {o}

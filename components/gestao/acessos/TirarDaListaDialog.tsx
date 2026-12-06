@@ -99,7 +99,7 @@ export default function TirarDaListaDialog({
         </p>
 
         {ehGestor && (
-          <p className="flex items-start gap-1.5 rounded-md bg-sky-50 px-2 py-1.5 text-xs text-sky-800">
+          <p className="flex items-start gap-1.5 rounded-md bg-marca-light px-2 py-1.5 text-xs text-marca-dark">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0" /> É administrador da Gestão: continua vendo todas as listas. Para tirar de vez, use &quot;Tirar da Gestão&quot; em Por pessoa.
           </p>
         )}

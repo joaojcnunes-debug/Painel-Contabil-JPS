@@ -93,7 +93,7 @@ export default function CamposManagerModal({
               </div>
             )}
             {ehProdutos && (
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-sky-200 bg-sky-50 px-2.5 py-2 text-[11px] text-sky-800">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-marca-border bg-marca-light px-2.5 py-2 text-[11px] text-marca-dark">
                 <span>
                   Os produtos são mantidos na tela <strong>Produtos</strong>: lá, incluir, renomear e excluir valem também para os
                   formulários, os cartões e as automações.
@@ -103,7 +103,7 @@ export default function CamposManagerModal({
                   <button
                     type="button"
                     onClick={onProdutos}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-sky-300 bg-white px-2 py-1 font-semibold text-sky-700 hover:bg-sky-100"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-marca-border bg-white px-2 py-1 font-semibold text-marca-accent hover:bg-marca-light"
                   >
                     <Package className="size-3.5" /> Gerenciar em Produtos
                   </button>

@@ -68,7 +68,7 @@ function Chip({ on, cor, children, onClick }: { on: boolean; cor?: string; child
   return (
     <button type="button" onClick={onClick}
       className={`rounded-full px-2.5 py-1 text-xs font-medium transition ${on ? "text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
-      style={on ? { background: cor ?? "#0ea5e9" } : undefined}>
+      style={on ? { background: cor ?? "#4A5326" } : undefined}>
       {children}
     </button>
   );

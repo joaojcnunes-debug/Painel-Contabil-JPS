@@ -165,7 +165,7 @@ export default function AbaEfetivo({
       </p>
 
       {modo === "pessoa" && email && unidades && unidades.length > 0 && (
-        <p className="flex items-center gap-1 rounded-md bg-sky-50 px-2 py-1 text-xs text-sky-800">
+        <p className="flex items-center gap-1 rounded-md bg-marca-light px-2 py-1 text-xs text-marca-dark">
           <MapPin className="size-3.5" /> Vê só as tarefas das unidades: {unidades.join(", ")} (e as sem unidade), mesmo nos níveis &quot;todas as tarefas&quot;.
         </p>
       )}

@@ -127,7 +127,7 @@ export default function AlocadosCompactos({
             {visiveis.map((p, k) => (
               <span key={`${p.email ?? p.nome}-${k}`} className="relative inline-flex" title={p.feito ? `${p.nome} (entregou)` : p.nome}>
                 <AvatarPessoa nome={p.nome} email={p.email ?? undefined} className="size-7 text-[10px] ring-2 ring-white" />
-                {p.feito && <CheckCircle2 aria-hidden className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-white text-sky-600" />}
+                {p.feito && <CheckCircle2 aria-hidden className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-white text-marca-primary" />}
               </span>
             ))}
             {resto > 0 && (
@@ -158,7 +158,7 @@ export default function AlocadosCompactos({
                     <span className="block truncate text-sm text-gray-800">{p.nome}</span>
                     {p.nota && <span className="block truncate text-[11px] text-gray-400">{p.nota}</span>}
                   </span>
-                  {p.feito && <CheckCircle2 aria-label="entregou" className="size-3.5 shrink-0 text-sky-600" />}
+                  {p.feito && <CheckCircle2 aria-label="entregou" className="size-3.5 shrink-0 text-marca-primary" />}
                   {podeEditar && (p.chave ?? p.email) && onTirar && p.tiravel !== false && (
                     <button type="button" disabled={ocupado} onClick={() => onTirar((p.chave ?? p.email)!)} aria-label={`Tirar ${p.nome}`} title={`Tirar ${p.nome}`}
                       className="shrink-0 rounded p-0.5 text-gray-300 hover:bg-gray-100 hover:text-red-600 disabled:opacity-40">

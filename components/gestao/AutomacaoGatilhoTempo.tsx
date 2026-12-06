@@ -86,8 +86,8 @@ export function ModeloTarefaEditor({
     el.value = "";
   };
   return (
-    <div className="space-y-1.5 rounded-md border border-sky-100 bg-sky-50/40 p-2 text-sm">
-      <p className="text-[11px] font-semibold uppercase text-sky-700">Tarefa que será criada</p>
+    <div className="space-y-1.5 rounded-md border border-marca-light bg-marca-light/40 p-2 text-sm">
+      <p className="text-[11px] font-semibold uppercase text-marca-accent">Tarefa que será criada</p>
       <input defaultValue={modelo.titulo ?? ""} disabled={disabled} onBlur={(e) => set({ titulo: e.target.value.trim() })}
         placeholder={`Título — ex.: Rotina de {data}`} className={`${sel} w-full`} />
       <textarea defaultValue={modelo.descricao ?? ""} disabled={disabled} onBlur={(e) => set({ descricao: e.target.value })} rows={2}

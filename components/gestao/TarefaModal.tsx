@@ -2005,7 +2005,7 @@ export default function TarefaModal({
                         key={s.id_empresa}
                         type="button"
                         onClick={() => { setIdEmpresa(s.id_empresa); abrirCampo("empresa"); }}
-                        title="Usar esta empresa (grava ao salvar)"
+                        title="Usar este cliente (grava ao salvar)"
                         className="max-w-full truncate rounded-full border border-marca-primary/40 bg-white px-2 py-0.5 font-medium text-marca-primary hover:bg-marca-light"
                       >
                         {s.nome}{s.municipio ? ` · ${s.municipio}` : ""}

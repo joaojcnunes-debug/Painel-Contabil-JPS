@@ -73,7 +73,7 @@ export default function AutomacaoCondicaoBuilder({
   const espera = useRef(0);
 
   const camposSst: { value: string; label: string }[] = [
-    { value: "empresa", label: "Empresa (nome)" },
+    { value: "empresa", label: "Cliente (nome)" },
     { value: "unidade", label: "Unidade" },
     { value: "tecnico", label: "Técnico" },
     { value: "fonte", label: "O que vence (documento/extintor)" },

@@ -149,7 +149,7 @@ export function iniciais(nome: string): string {
   return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
 }
 
-const AVATAR_CORES = ["#0ea5e9", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981", "#ef4444", "#6366f1", "#14b8a6", "#f97316", "#0d9488"];
+const AVATAR_CORES = ["#4A5326", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981", "#ef4444", "#6366f1", "#14b8a6", "#f97316", "#0d9488"];
 
 /** Cor determinística por nome (avatar). */
 export function corAvatar(nome: string): string {
@@ -281,7 +281,7 @@ export function useSalvarEspaco() {
       const sb = createSupabaseBrowserClient();
       if (!e.id) {
         const id = crypto.randomUUID();
-        const { error } = await sb.from("gestao_espacos").insert({ id, nome: e.nome?.trim() || "Novo espaço", cor: e.cor ?? "#0ea5e9", ordem: e.ordem ?? 0 } as never);
+        const { error } = await sb.from("gestao_espacos").insert({ id, nome: e.nome?.trim() || "Novo espaço", cor: e.cor ?? "#4A5326", ordem: e.ordem ?? 0 } as never);
         if (error) throw error;
         return id;
       }
