@@ -5,6 +5,7 @@ import { Shield } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AtivarMfa } from "@/components/seguranca/AtivarMfa";
 import { DesativarMfa } from "@/components/seguranca/DesativarMfa";
+import { ConectarClaude } from "@/components/seguranca/ConectarClaude";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useUserStore } from "@/lib/store";
 
@@ -90,6 +91,8 @@ export default function SegurancaPage() {
           </>
         )}
       </div>
+
+      <ConectarClaude />
 
       <div className="mt-4 bg-white border border-card-border rounded-xl p-5 text-sm text-gray-600">
         <h4 className="font-serif font-semibold text-verde-dark mb-2">

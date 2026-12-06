@@ -14,7 +14,9 @@ import {
   Upload,
   User as UserIcon,
   Info,
+  Sparkles,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "@/components/ui/Field";
@@ -85,6 +87,36 @@ export function TarefaModal({
   const [prazo, setPrazo] = useState("");
   const [etiquetas, setEtiquetas] = useState<string[]>([]);
   const [camposValores, setCamposValores] = useState<Record<string, unknown>>({});
+  const [iaCarregando, setIaCarregando] = useState<null | "descricao" | "subtarefas">(null);
+
+  // Sugestões do Claude (app/api/ia/tarefa). Os passos entram como lista na
+  // descrição, onde a pessoa pode editar antes de salvar.
+  async function sugerirComClaude(acao: "descricao" | "subtarefas") {
+    if (!titulo.trim()) {
+      toast.error("Escreva o título da tarefa primeiro.");
+      return;
+    }
+    setIaCarregando(acao);
+    try {
+      const r = await fetch("/api/ia/tarefa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ acao, titulo, descricao }),
+      });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.erro ?? "Falha ao consultar o Claude");
+      if (acao === "descricao") {
+        setDescricao(j.texto);
+      } else {
+        const passos = (j.subtarefas as string[]).map((s) => `- [ ] ${s}`).join("\n");
+        setDescricao((d) => (d.trim() ? `${d.trimEnd()}\n\nPassos:\n${passos}` : `Passos:\n${passos}`));
+      }
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setIaCarregando(null);
+    }
+  }
 
   const isEdit = !!tarefa;
 
@@ -254,6 +286,24 @@ export function TarefaModal({
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Descrição da tarefa. Suporta quebras de linha simples."
             />
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {(["descricao", "subtarefas"] as const).map((acao) => (
+                <button
+                  key={acao}
+                  type="button"
+                  onClick={() => sugerirComClaude(acao)}
+                  disabled={iaCarregando !== null}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded border border-card-border text-[11px] text-gray-700 hover:border-verde-primary hover:text-verde-primary disabled:opacity-50"
+                >
+                  {iaCarregando === acao ? (
+                    <Loader2 size={11} className="animate-spin" />
+                  ) : (
+                    <Sparkles size={11} />
+                  )}
+                  {acao === "descricao" ? "Escrever descrição com Claude" : "Sugerir passos com Claude"}
+                </button>
+              ))}
+            </div>
           </Field>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
