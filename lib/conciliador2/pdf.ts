@@ -203,6 +203,49 @@ export function normalizarNubank(txt: string): string {
   return saida.join("\n");
 }
 
+// ---------------------------------------------------------------- Omie.CASH
+// Colunas: Situação (Conciliado...) | Data DD/MM | Cliente ou Fornecedor | Documento | Categoria | Entradas | Saídas | Saldo.
+// A situação vem ANTES da data, a coluna vazia aparece como "-" (que o leitor comum tomaria por sinal), a data não
+// tem ano, e depois dos lançamentos vem um resumo ("Total de Saídas 3.900,50") que não é lançamento. O nome longo é
+// cortado na tela mas vem inteiro no texto, grudado no documento ("...LICHOTTIpix.20260806.175403").
+const RE_OMIE_LINHA = new RegExp(
+  String.raw`^(?:\D*?\s)?(\d{2})\/(\d{2})\s+(.*?)\s+(${NUM}|-)\s+(${NUM}|-)\s+(-?\s?${NUM})$`,
+);
+const RE_OMIE_SALDO_ANT = new RegExp(String.raw`^(\d{2})\/(\d{2})\s+SALDO ANTERIOR\s+(-?\s?${NUM})$`, "i");
+
+export function ehOmieCash(txt: string): boolean {
+  return /Extrato de Omie\.?CASH/i.test(txt.slice(0, 400));
+}
+
+export function normalizarOmieCash(txt: string): string {
+  const saida: string[] = [];
+  const linhas = txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const ag = txt.match(/Ag[eê]ncia:\s*(\d{3,5})\s*\/\s*Conta:\s*([\dXx.-]+)/i);
+  if (ag) saida.push(`Agência ${ag[1]} Conta ${ag[2]}`);
+  const p = txt.match(/Per[ií]odo de (\d{2})\/(\d{2})\/(\d{4}) at[eé] (\d{2})\/(\d{2})\/(\d{4})/i);
+  if (p) saida.push(`Período: ${p[1]}/${p[2]}/${p[3]} até ${p[4]}/${p[5]}/${p[6]}`);
+  // ano da data DD/MM: o do fim do período, ou o do início se a data cair depois do fim (virada de ano)
+  const comAno = (d: string, m: string) => {
+    if (!p) return `${d}/${m}`;
+    const ano = `${m}${d}` > `${p[5]}${p[4]}` ? p[3] : p[6];
+    return `${d}/${m}/${ano}`;
+  };
+  for (const linha of linhas) {
+    if (/^Saldo Inicial do Per[ií]odo/i.test(linha)) break; // resumo do fim
+    const sa = linha.match(RE_OMIE_SALDO_ANT);
+    if (sa) { saida.push(`${comAno(sa[1], sa[2])} SALDO ANTERIOR ${sa[3].replace(/\s/g, "")}`); continue; }
+    const m = linha.match(RE_OMIE_LINHA);
+    if (!m) continue;
+    const [, d, mes, hist, entrada, saidaV, saldo] = m;
+    const valor = entrada !== "-" ? entrada : saidaV !== "-" ? `-${saidaV}` : null;
+    if (!valor) continue;
+    // documento grudado no nome: "LICHOTTIpix.20260806.175403" -> "LICHOTTI pix.20260806.175403"
+    const h = hist.replace(/(?<=\S)((?:pix|tar|ted|tev|tef|doc|bol|boleto|cob|pag|transf)\.\d{8}\.\d+)/g, " $1");
+    saida.push(`${comAno(d, mes)} ${h} ${valor} ${saldo.replace(/\s/g, "")}`);
+  }
+  return saida.join("\n");
+}
+
 /** Põe as linhas quebradas do histórico antes do CPF/CNPJ final, como no OFX. */
 function juntarHistorico(acima: string[], hist: string, abaixo: string[]): string {
   const extra = [...acima, ...abaixo].join(" ");
@@ -289,6 +332,7 @@ function lerComprovanteAplicacao(txt: string, ext: Extrato): Extrato {
 export function lerTextoExtrato(texto: string): Extrato {
   const nubank = ehNubank(texto);
   if (nubank) texto = normalizarNubank(texto);
+  else if (ehOmieCash(texto)) texto = normalizarOmieCash(texto);
   else if (ehSicoob(texto)) texto = normalizarSicoob(texto);
   const ext = novoExtrato();
   if (nubank) ext.banco = "260"; // o histórico e o rodapé citam outros bancos (Itaú, Santander...)

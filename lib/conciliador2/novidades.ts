@@ -32,6 +32,17 @@ export type Novidade = {
 /** Do mais novo para o mais antigo. */
 export const CATALOGO: Novidade[] = [
   {
+    id: "2026-12-06-omie-cash-pdf",
+    data: "2026-12-06",
+    tipo: "correcao",
+    titulo: "Extrato do Omie.CASH em PDF",
+    texto: "No PDF do Omie.CASH, a situação (\"Conciliado\") vem antes da data: o Conciliador punha todos os lançamentos no " +
+      "dia do saldo anterior e lia o \"Total de saídas\" do resumo como um lançamento, e o saldo não fechava. Agora cada " +
+      "lançamento sai com a data, o valor e o sinal certos, a agência/conta é preenchida e o saldo confere. Esse extrato " +
+      "não traz o nome nem o CNPJ da empresa: preencha à mão.",
+    onde: "Conciliação › abrir extrato em PDF",
+  },
+  {
     id: "2026-12-06-nubank-pdf",
     data: "2026-12-06",
     tipo: "correcao",
