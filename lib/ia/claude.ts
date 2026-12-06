@@ -7,7 +7,7 @@ import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { FERRAMENTAS, executarFerramenta, hojeBrasilia } from "./ferramentas";
 import type { ContextoIA } from "./contexto";
 
-export const MODELO_CLAUDE = "claude-opus-5-5";
+export const MODELO_CLAUDE = "claude-sonnet-5-5";
 
 // Recusa por política de segurança é reencaminhada pelo próprio servidor da
 // Anthropic para outro modelo ("default" escolhe pela categoria da recusa).
