@@ -20,6 +20,8 @@ type Props = {
   onClose: () => void;
   certificado: CertificadoDigital | null;
   clientes: Cliente[];
+  /** Aberta de dentro do cadastro do cliente: o certificado é sempre deste cliente (some a escolha da empresa). */
+  idClienteFixo?: string;
 };
 
 const TIPOS: { value: TipoCertificado; label: string }[] = [
@@ -46,6 +48,7 @@ export function CertificadoFormModal({
   onClose,
   certificado,
   clientes,
+  idClienteFixo,
 }: Props) {
   const qc = useQueryClient();
   const isEdit = !!certificado;
@@ -71,7 +74,7 @@ export function CertificadoFormModal({
 
   useEffect(() => {
     if (!open) return;
-    setIdCliente(certificado?.id_cliente ?? "");
+    setIdCliente(certificado?.id_cliente ?? idClienteFixo ?? "");
     setTipo(certificado?.tipo ?? "A1");
     setTitularNome(certificado?.titular_nome ?? "");
     setTitularDoc(certificado?.titular_documento ?? "");
@@ -85,7 +88,7 @@ export function CertificadoFormModal({
     setPfxFile(null);
     setSenhaPfx("");
     setArquivoPath(certificado?.arquivo_path ?? null);
-  }, [open, certificado]);
+  }, [open, certificado, idClienteFixo]);
 
   // Valida o .pfx + senha contra a API. Preenche os campos automaticamente.
   async function validarPfx() {
@@ -284,6 +287,13 @@ export function CertificadoFormModal({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {idClienteFixo ? (
+            <Field label="Empresa (cliente)">
+              <div className={`${inputClass} bg-gray-50 text-gray-700`}>
+                {clientes.find((c) => c.id_cliente === idClienteFixo)?.razao_social ?? "Este cliente"}
+              </div>
+            </Field>
+          ) : (
           <Field label="Empresa (cliente)" hint="Vazio = certificado do escritório">
             <select
               className={inputClass}
@@ -298,6 +308,7 @@ export function CertificadoFormModal({
               ))}
             </select>
           </Field>
+          )}
           <Field label="Tipo" required>
             <select
               className={inputClass}
