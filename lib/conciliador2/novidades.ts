@@ -32,6 +32,16 @@ export type Novidade = {
 /** Do mais novo para o mais antigo. */
 export const CATALOGO: Novidade[] = [
   {
+    id: "2026-12-06-nubank-pdf",
+    data: "2026-12-06",
+    tipo: "correcao",
+    titulo: "Extrato do Nubank em PDF",
+    texto: "O Conciliador não reconhecia nenhum lançamento no PDF do Nubank e achava que o banco era o Itaú (por causa do " +
+      "nome de outro banco no histórico). Agora lê cada lançamento com o sinal certo (entradas e saídas do dia), junta o " +
+      "banco e a conta do favorecido no histórico, pega empresa, CNPJ, conta e período do cabeçalho, e o saldo confere.",
+    onde: "Conciliação › abrir extrato em PDF",
+  },
+  {
     id: "2026-12-06-sicoob-pdf",
     data: "2026-12-06",
     tipo: "correcao",

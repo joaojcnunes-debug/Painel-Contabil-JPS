@@ -123,6 +123,86 @@ export function normalizarSicoob(txt: string): string {
   return [...cabecalho, ...lancs].join("\n");
 }
 
+// ---------------------------------------------------------------- Nubank (conta PJ/PF)
+// O PDF do Nubank agrupa por dia: "13 OUT 2026 Total de entradas + 17.300,00", os lançamentos do grupo SEM sinal
+// (o sinal vem do grupo: entradas/saídas), o banco/agência/conta do favorecido nas linhas de baixo, e "Saldo do dia"
+// fechando o dia. O nome da empresa fica numa linha e o CNPJ na seguinte; o período vem por extenso. O rodapé cita
+// outros bancos (o histórico também: "ITAÚ UNIBANCO S.A."), por isso o banco é fixado aqui. Cada lançamento vira
+// uma linha só ("DD/MM/AAAA HISTÓRICO -VALOR") e o resto segue o leitor comum.
+const MESES_ABREV: Record<string, string> = {
+  JAN: "01", FEV: "02", MAR: "03", ABR: "04", MAI: "05", JUN: "06",
+  JUL: "07", AGO: "08", SET: "09", OUT: "10", NOV: "11", DEZ: "12",
+};
+const MESES_EXTENSO: Record<string, string> = {
+  JANEIRO: "01", FEVEREIRO: "02", MARCO: "03", ABRIL: "04", MAIO: "05", JUNHO: "06",
+  JULHO: "07", AGOSTO: "08", SETEMBRO: "09", OUTUBRO: "10", NOVEMBRO: "11", DEZEMBRO: "12",
+};
+const NUM = String.raw`\d{1,3}(?:\.\d{3})*,\d{2}`;
+const RE_NU_DIA = new RegExp(String.raw`^(\d{2}) (JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ) (\d{4})\b\s*(.*)$`, "i");
+const RE_NU_GRUPO = new RegExp(String.raw`^Total de (entradas|sa[ií]das)\s*[-+]?\s*${NUM}$`, "i");
+const RE_NU_SALDO_DIA = new RegExp(String.raw`^Saldo do dia\s+(-?\s?${NUM})$`, "i");
+const RE_NU_FIM_VALOR = new RegExp(String.raw`^(.*?)\s+(${NUM})$`);
+// rodapé e avisos que se repetem nas páginas
+const RE_NU_RODAPE = /^(Tem alguma d[uú]vida|metropolitanas\)|Caso a solu[cç][aã]o|dispon[ií]veis em nubank|Extrato gerado|O saldo l[ií]quido|N[aã]o nos responsabilizamos|Asseguramos|Nu Financeira|Nu Pagamentos|e Investimento$|CNPJ:\s)/i;
+
+export function ehNubank(txt: string): boolean {
+  return /nubank\.com\.br|Nu Pagamentos S\.?A|Nu Financeira S\.?A/i.test(txt) && /^Movimenta[cç][oõ]es\s*$/im.test(txt);
+}
+
+export function normalizarNubank(txt: string): string {
+  const linhas = txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const iMov = linhas.findIndex((l) => /^Movimenta[cç][oõ]es$/i.test(l));
+  const topo = linhas.slice(0, iMov);
+  const saida: string[] = [];
+
+  // cabeçalho: nome + CNPJ numa linha só, agência/conta juntas, período em DD/MM/AAAA
+  const iCnpj = topo.findIndex((l) => /^CNPJ\s/i.test(l));
+  const repetidas = new Set(topo.slice(0, Math.max(iCnpj, 0) + 3)); // cabeçalho que volta em cada página
+  if (iCnpj > 0) saida.push(`${topo[iCnpj - 1]} ${topo[iCnpj]}${/Conta$/i.test(topo[iCnpj]) ? ` ${topo[iCnpj + 1] ?? ""}` : ""}`);
+  const p = semAcentos(topo.join(" ").toUpperCase())
+    .match(/(\d{2}) DE ([A-Z]+) DE (\d{4})\s*A\s*(\d{2}) DE ([A-Z]+) DE (\d{4})/);
+  let inicio = "";
+  if (p && MESES_EXTENSO[p[2]] && MESES_EXTENSO[p[5]]) {
+    inicio = `${p[1]}/${MESES_EXTENSO[p[2]]}/${p[3]}`;
+    saida.push(`Período: ${inicio} até ${p[4]}/${MESES_EXTENSO[p[5]]}/${p[6]}`);
+  }
+  const si = topo.join("\n").match(new RegExp(String.raw`^Saldo inicial\s+(-?\s?${NUM})$`, "im"));
+  if (si) saida.push(`${inicio || "01/01/2000"} SALDO INICIAL ${si[1].replace(/\s/g, "")}`);
+
+  // movimentações
+  let data = "";
+  let grupo: "entradas" | "saidas" | null = null;
+  let atual: { hist: string; valor: string; extra: string[] } | null = null;
+  const fechar = () => {
+    if (atual) saida.push(`${data} ${[atual.hist, ...atual.extra].join(" ")} ${grupo === "saidas" ? "-" : ""}${atual.valor}`);
+    atual = null;
+  };
+  for (let linha of linhas.slice(iMov + 1)) {
+    if (RE_NU_RODAPE.test(linha) || repetidas.has(linha)) { fechar(); continue; }
+    const d = linha.match(RE_NU_DIA);
+    if (d) {
+      fechar();
+      data = `${d[1]}/${MESES_ABREV[d[2].toUpperCase()]}/${d[3]}`;
+      linha = d[4];
+      if (!linha) continue;
+    }
+    const g = linha.match(RE_NU_GRUPO);
+    if (g) { fechar(); grupo = /entradas/i.test(g[1]) ? "entradas" : "saidas"; continue; }
+    const s = linha.match(RE_NU_SALDO_DIA);
+    if (s) { fechar(); if (data) saida.push(`${data} SALDO DO DIA ${s[1].replace(/\s/g, "")}`); grupo = null; continue; }
+    if (!data || !grupo) continue;
+    const v = linha.match(RE_NU_FIM_VALOR);
+    if (v) {
+      fechar();
+      atual = { hist: v[1].replace(/\s+[-–]$/, ""), valor: v[2], extra: [] };
+      continue;
+    }
+    if (atual && atual.extra.length < 3) atual.extra.push(linha); // banco, agência e conta do favorecido
+  }
+  fechar();
+  return saida.join("\n");
+}
+
 /** Põe as linhas quebradas do histórico antes do CPF/CNPJ final, como no OFX. */
 function juntarHistorico(acima: string[], hist: string, abaixo: string[]): string {
   const extra = [...acima, ...abaixo].join(" ");
@@ -207,8 +287,11 @@ function lerComprovanteAplicacao(txt: string, ext: Extrato): Extrato {
 
 /** Leitura por padrão de linha (data … valor [saldo]). Quando o layout não bate, a conferência acusa. */
 export function lerTextoExtrato(texto: string): Extrato {
-  if (ehSicoob(texto)) texto = normalizarSicoob(texto);
+  const nubank = ehNubank(texto);
+  if (nubank) texto = normalizarNubank(texto);
+  else if (ehSicoob(texto)) texto = normalizarSicoob(texto);
   const ext = novoExtrato();
+  if (nubank) ext.banco = "260"; // o histórico e o rodapé citam outros bancos (Itaú, Santander...)
   const anos = [...texto.matchAll(/\d{2}\/\d{2}\/(\d{4})/g)].map((m) => m[1]);
   const anoPadrao = anos.length
     ? Number([...new Set(anos)].sort((a, b) => anos.filter((x) => x === b).length - anos.filter((x) => x === a).length)[0])
