@@ -203,8 +203,64 @@ function groupHasActive(pathname: string, g: Group): boolean {
   return g.items.some((i) => isActiveHref(pathname, i.href));
 }
 
-export function Sidebar({ variant }: { variant: "interno" | "portal" }) {
+// Largura do menu lateral (desktop): a pessoa arrasta a borda direita; fica salva no navegador.
+const LARGURA_PADRAO = 240;
+const LARGURA_MIN = 200;
+const LARGURA_MAX = 420;
+const CHAVE_LARGURA = "jsp-sidebar-largura";
+
+function useLarguraMenu(ativo: boolean) {
+  const [largura, setLargura] = useState(LARGURA_PADRAO);
+  const [arrastando, setArrastando] = useState(false);
+
+  useEffect(() => {
+    if (!ativo) return;
+    const salvo = Number(localStorage.getItem(CHAVE_LARGURA));
+    if (salvo >= LARGURA_MIN && salvo <= LARGURA_MAX) setLargura(salvo);
+  }, [ativo]);
+
+  useEffect(() => {
+    if (!arrastando) return;
+    function mover(e: PointerEvent) {
+      setLargura(Math.min(LARGURA_MAX, Math.max(LARGURA_MIN, Math.round(e.clientX))));
+    }
+    function soltar() {
+      setArrastando(false);
+    }
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    window.addEventListener("pointermove", mover);
+    window.addEventListener("pointerup", soltar);
+    return () => {
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerup", soltar);
+    };
+  }, [arrastando]);
+
+  // grava ao soltar (não a cada pixel)
+  useEffect(() => {
+    if (ativo && !arrastando) localStorage.setItem(CHAVE_LARGURA, String(largura));
+  }, [ativo, arrastando, largura]);
+
+  return {
+    largura,
+    arrastando,
+    comecar: () => setArrastando(true),
+    padrao: () => setLargura(LARGURA_PADRAO),
+  };
+}
+
+export function Sidebar({
+  variant,
+  redimensionavel = false,
+}: {
+  variant: "interno" | "portal";
+  redimensionavel?: boolean;
+}) {
   const pathname = usePathname();
+  const tamanho = useLarguraMenu(redimensionavel);
   const router = useRouter();
   const user = useUserStore((s) => s.user);
   const logout = useUserStore((s) => s.logout);
@@ -263,8 +319,31 @@ export function Sidebar({ variant }: { variant: "interno" | "portal" }) {
   }
 
   return (
-    <aside className="w-60 shrink-0 bg-white border-r border-card-border flex flex-col">
-      <div className="px-4 py-5 border-b border-card-border flex items-center gap-3">
+    <aside
+      className={cn(
+        "relative h-full shrink-0 bg-white border-r border-card-border flex flex-col",
+        !redimensionavel && "w-60"
+      )}
+      style={redimensionavel ? { width: tamanho.largura } : undefined}
+    >
+      {redimensionavel && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Arraste para mudar a largura do menu (duplo clique volta ao padrão)"
+          title="Arraste para mudar a largura do menu (duplo clique volta ao padrão)"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            tamanho.comecar();
+          }}
+          onDoubleClick={tamanho.padrao}
+          className={cn(
+            "absolute top-0 -right-1 z-20 h-full w-2 cursor-col-resize transition-colors hover:bg-gold/40",
+            tamanho.arrastando && "bg-gold/60"
+          )}
+        />
+      )}
+      <div className="shrink-0 px-4 py-5 border-b border-card-border flex items-center gap-3">
         <Logo size={48} showSubtitle={false} src={cfg?.logo_url ?? null} />
         <div className="min-w-0 flex-1">
           <div className="font-serif text-[15px] font-bold text-verde-dark leading-tight tracking-wide truncate">
@@ -277,7 +356,7 @@ export function Sidebar({ variant }: { variant: "interno" | "portal" }) {
         <NotificationBell />
       </div>
 
-      <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
+      <nav className="flex-1 min-h-0 p-2 space-y-1 overflow-y-auto">
         {variant === "portal"
           ? ITEMS_PORTAL.map((it) => (
               <SidebarItem
@@ -305,7 +384,7 @@ export function Sidebar({ variant }: { variant: "interno" | "portal" }) {
             )}
       </nav>
 
-      <div className="p-3 border-t border-card-border">
+      <div className="shrink-0 p-3 border-t border-card-border">
         <div className="px-2 pb-2">
           <div className="text-sm font-medium text-gray-800 truncate">
             {user?.nome ?? "—"}

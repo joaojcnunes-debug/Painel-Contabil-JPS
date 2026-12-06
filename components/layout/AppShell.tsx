@@ -40,8 +40,10 @@ export function AppShell({ variant, children }: Props) {
   return (
     <div className="min-h-screen flex">
       {/* Sidebar desktop (lg+) */}
-      <div className="hidden lg:flex">
-        <Sidebar variant={variant} />
+      {/* Fica parada na tela (sticky + altura da tela): o menu rola por dentro e o rodapé
+          com o usuário e o Sair fica sempre visível. Largura ajustável arrastando a borda. */}
+      <div className="hidden lg:flex sticky top-0 h-screen self-start">
+        <Sidebar variant={variant} redimensionavel />
       </div>
 
       {/* Drawer mobile */}
@@ -54,7 +56,7 @@ export function AppShell({ variant, children }: Props) {
       )}
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-50 transform transition-transform duration-200 lg:hidden",
+          "fixed inset-y-0 left-0 z-50 flex transform transition-transform duration-200 lg:hidden",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
