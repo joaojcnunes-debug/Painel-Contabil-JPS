@@ -11,6 +11,10 @@ import type { AlocadoSubtarefa } from "@/lib/gestao/subtarefa-colunas";
 import type { ResumoIa } from "@/lib/gestao/ia-resumo";
 import { comPadrao, type FiltrosGestao } from "@/lib/gestao/filtros";
 import type { SlaTarefa } from "@/lib/gestao/sla";
+import { avisoErroFixo } from "@/lib/gestao/aviso-fixo";
+
+/** Erro que a pessoa precisa ler com calma (o aviso fica até fechar): ex. por que não deu para excluir. */
+class ErroFixo extends Error {}
 
 /** Slug de status. Os 4 defaults existem em todo quadro; quadros podem ter status customizados. */
 export type StatusTarefa = string;
@@ -237,11 +241,12 @@ export function useExcluirQuadro() {
   return useMutation({
     mutationFn: async (id_quadro: string) => {
       const sb = createSupabaseBrowserClient();
-      const { count, error: ce } = await sb.from("gestao_tarefas").select("id_tarefa", { count: "exact", head: true }).eq("id_quadro", id_quadro);
-      if (ce) throw ce;
-      if ((count ?? 0) > 0) throw new Error(`Há ${count} tarefa(s) nesta lista. Mova ou exclua antes.`);
-      const { error } = await sb.from("gestao_quadros").delete().eq("id_quadro", id_quadro);
+      // 07/12/2026: sai a exigência de lista sem tarefas — a Lixeira (v361) guarda a lista COM as tarefas e devolve
+      // tudo ao restaurar. E o banco responde "ok" mesmo quando a permissão impede: sem linha de volta, ninguém foi
+      // excluído (só gestor da lista exclui — gestao_pode_editar_q), então avisa em vez de fingir que deu certo.
+      const { data, error } = await sb.from("gestao_quadros").delete().eq("id_quadro", id_quadro).select("id_quadro");
       if (error) throw error;
+      if (!data || data.length === 0) throw new ErroFixo("Só o gestor desta lista pode excluí-la. Peça a quem gerencia a lista.");
     },
     // A lista some da barra NA HORA; se não puder excluir (tem tarefas, erro), volta como estava (0.3.252).
     onMutate: async (id_quadro) => {
@@ -255,9 +260,10 @@ export function useExcluirQuadro() {
     },
     onError: (e, _id, ctx) => {
       for (const [chave, lista] of ctx?.antes ?? []) qc.setQueryData(chave, lista);
-      toast.error(e instanceof Error ? e.message : mensagemErro(e));
+      if (e instanceof ErroFixo) avisoErroFixo(e.message);
+      else toast.error(e instanceof Error ? e.message : mensagemErro(e));
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ["gestao-quadros"] }),
+    onSettled: () => { qc.invalidateQueries({ queryKey: ["gestao-quadros"] }); qc.invalidateQueries({ queryKey: ["gestao-lixeira"] }); },
   });
 }
 
@@ -301,18 +307,20 @@ export function useSalvarEspaco() {
 export function useExcluirEspaco() {
   const qc = useQueryClient();
   return useMutation({
+    // 07/12/2026 (banco 42): o banco exclui o espaço COM as listas numa transação só — cada lista vai para a Lixeira;
+    // se a pessoa não for gestora de alguma (até de uma restrita que ela não vê), nada é excluído e vem o motivo.
+    // Antes exigia o espaço vazio, com um aviso de 2 s, e listas escondidas ficariam sem espaço.
     mutationFn: async (id: string) => {
       const sb = createSupabaseBrowserClient();
-      const [{ count: nPastas }, { count: nQuadros }] = await Promise.all([
-        sb.from("gestao_pastas").select("id", { count: "exact", head: true }).eq("id_espaco", id),
-        sb.from("gestao_quadros").select("id_quadro", { count: "exact", head: true }).eq("id_espaco", id),
-      ]);
-      if ((nPastas ?? 0) > 0 || (nQuadros ?? 0) > 0) throw new Error("Esvazie o espaço (pastas e listas) antes de excluir.");
-      const { error } = await sb.from("gestao_espacos").delete().eq("id", id);
-      if (error) throw error;
+      const { data, error } = await sb.rpc("gestao_excluir_espaco" as never, { p_id: id } as never);
+      // A mensagem do banco já diz o motivo em português (gestao_excluir_espaco); mensagemErro trocaria pelo genérico.
+      if (error) throw new ErroFixo(error.code === "42501" || error.code === "P0001" ? error.message : mensagemErro(error, "Não foi possível excluir o espaço."));
+      return (data ?? { listas: 0 }) as unknown as { espaco: string; listas: number };
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["gestao-espacos"] }); qc.invalidateQueries({ queryKey: ["gestao-pastas"] }); },
-    onError: (e) => toast.error(e instanceof Error ? e.message : mensagemErro(e)),
+    onSuccess: () => {
+      for (const k of ["gestao-espacos", "gestao-pastas", "gestao-quadros", "gestao-lixeira"]) qc.invalidateQueries({ queryKey: [k] });
+    },
+    onError: (e) => (e instanceof ErroFixo ? avisoErroFixo(e.message) : toast.error(e instanceof Error ? e.message : mensagemErro(e))),
   });
 }
 
@@ -356,14 +364,15 @@ export function useExcluirPasta() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
+      // 07/12/2026: não exige mais a pasta vazia — as listas dela continuam no mesmo espaço, fora da pasta
+      // (FK gestao_quadros.id_pasta "on delete set null"); nada se perde.
       const sb = createSupabaseBrowserClient();
-      const { count } = await sb.from("gestao_quadros").select("id_quadro", { count: "exact", head: true }).eq("id_pasta", id);
-      if ((count ?? 0) > 0) throw new Error("Mova ou exclua as listas desta pasta antes.");
-      const { error } = await sb.from("gestao_pastas").delete().eq("id", id);
+      const { data, error } = await sb.from("gestao_pastas").delete().eq("id", id).select("id");
       if (error) throw error;
+      if (!data || data.length === 0) throw new ErroFixo("Você não tem permissão para excluir esta pasta.");
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["gestao-pastas"] }),
-    onError: (e) => toast.error(e instanceof Error ? e.message : mensagemErro(e)),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["gestao-pastas"] }); qc.invalidateQueries({ queryKey: ["gestao-quadros"] }); },
+    onError: (e) => (e instanceof ErroFixo ? avisoErroFixo(e.message) : toast.error(e instanceof Error ? e.message : mensagemErro(e))),
   });
 }
 

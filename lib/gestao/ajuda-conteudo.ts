@@ -31,8 +31,13 @@ const BASE: TopicoAjuda[] = [
         "**Lista** (ou quadro): onde ficam as tarefas, em colunas de status.",
         "**Tarefa:** o cartão de trabalho, com responsável, prazo, comentários e anexos.",
       ] },
-      { tipo: "p", texto: "Na barra lateral, em **Espaços**, passe o mouse sobre um espaço, pasta ou lista para ver os botões: Compartilhar, Nova pasta, Nova lista, Renomear e Excluir. **+ Lista** fica dentro do espaço e **+ Novo espaço** no fim do menu." },
-      { tipo: "dica", texto: "Só os **gestores da Gestão** criam, renomeiam e excluem espaços, pastas e listas. Lista excluída vai para a **Lixeira** com status, campos, etiquetas, automações e formulários." },
+      { tipo: "p", texto: "Na barra lateral, em **Espaços**, clique no **⋯** ao lado de um espaço, pasta ou lista: Nova lista, Nova pasta, Compartilhar, Renomear e Excluir. **+ Lista** fica dentro do espaço e **+ Novo espaço** no fim do menu." },
+      { tipo: "lista", itens: [
+        "**Excluir lista:** vai para a **Lixeira** com as tarefas, status, campos, etiquetas, automações e formulários. Só o gestor da lista exclui; para os outros aparece o motivo.",
+        "**Excluir espaço:** as listas dele vão juntas para a Lixeira, de uma vez (a confirmação mostra quais). Se você não for gestor de alguma delas, nada é excluído e o aviso diz por quê.",
+        "**Excluir pasta:** as listas da pasta continuam no espaço, fora da pasta. Nenhuma lista é excluída.",
+      ] },
+      { tipo: "dica", texto: "Só os **gestores da Gestão** criam, renomeiam e excluem espaços, pastas e listas." },
       { tipo: "p", texto: "**Pesquisar listas…** procura no nome da lista, da pasta e do espaço, sem acento. Esc limpa." },
     ],
   },
@@ -272,7 +277,7 @@ const BASE: TopicoAjuda[] = [
     titulo: "Lixeira",
     resumo: "Barra lateral › **Configuração**.",
     blocos: [
-      { tipo: "p", texto: "**Lixeira:** cartões e listas excluídos ficam **180 dias**. Cada pessoa vê o que excluiu; os gestores veem tudo. **Restaurar** devolve como estava. Se a lista ou a tarefa-mãe não existir mais, restaure ela antes." },
+      { tipo: "p", texto: "**Lixeira:** cartões e listas excluídos ficam **180 dias**. Cada pessoa vê o que excluiu; os gestores veem tudo. **Restaurar** devolve como estava. Se a lista ou a tarefa-mãe não existir mais, restaure ela antes. Lista de um espaço que foi excluído volta no espaço **Restaurados**; de lá, mova para onde quiser." },
     ],
   },
 ];
