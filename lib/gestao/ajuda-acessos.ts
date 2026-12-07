@@ -98,7 +98,7 @@ export const AJUDA_ACESSOS: TopicoAjuda[] = [
       { tipo: "p", texto: "Busque a pessoa: aparecem todas as listas que ela acessa, o papel e de onde vem (equipe, espaço, aberto, gestor da Gestão)." },
       { tipo: "lista", itens: [
         "**Aplicar perfil:** dá à pessoa um perfil de acesso pronto (veja Perfis). A Gestão sugere o perfil pelo cargo ou função dela.",
-        "**Copiar acesso de…:** dá as mesmas equipes, papéis e unidades de outra pessoa.",
+        "**Copiar acesso de…:** dá as mesmas equipes e papéis de outra pessoa.",
         "**Tirar da Gestão:** mostra as equipes, os acessos e as **tarefas abertas** dela; você escolhe para quem passar as tarefas em que ela é responsável (ou deixa sem responsável). As concluídas ficam no nome dela. A conta do painel continua.",
       ] },
       { tipo: "dica", texto: "Aplicar perfil e copiar acesso mostram uma **prévia** (entra / muda / já está assim) e só acrescentam: a pessoa não sai de nenhuma equipe." },
@@ -111,9 +111,8 @@ export const AJUDA_ACESSOS: TopicoAjuda[] = [
     resumo: "Membros e acessos › **Perfis**: modelos prontos para cada função.",
     blocos: [
       { tipo: "passos", itens: [
-        "Clique em **Novo perfil** e dê um nome (ex.: \"Técnico Teresópolis\").",
+        "Clique em **Novo perfil** e dê um nome (ex.: \"Departamento Fiscal\").",
         "Acrescente as **equipes**, com o papel em cada uma.",
-        "Escolha as **unidades** (ou \"não mexer\").",
         "Em **Sugerir para quem tem o cargo ou a função**, escreva os cargos que devem receber este perfil.",
         "Salve. Na aba Por pessoa, **Aplicar perfil** usa este modelo.",
       ] },

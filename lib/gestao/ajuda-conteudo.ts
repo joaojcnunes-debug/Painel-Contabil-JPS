@@ -77,11 +77,11 @@ const BASE: TopicoAjuda[] = [
     resumo: "Coluna da direita da janela. Campo vazio aparece como \"Adicionar\".",
     blocos: [
       { tipo: "tabela", cabecalho: ["Campo", "Para que serve"], linhas: [
-        ["Status", "A coluna em que a tarefa está. Ao mudar, todos na tarefa são avisados; status concluído tira a tarefa da Google Agenda. Mostra o que a coluna exige para entrar (checklist, anexo)."],
-        ["Responsável(eis)", "Quem faz; pode ser mais de um. Cada um recebe aviso e e-mail e vê a tarefa na Google Agenda, se conectou. Só aparecem pessoas da equipe da lista."],
+        ["Status", "A coluna em que a tarefa está. Ao mudar, todos na tarefa são avisados; status concluído tira a tarefa do calendário assinado (.ics). Mostra o que a coluna exige para entrar (checklist, anexo)."],
+        ["Responsável(eis)", "Quem faz; pode ser mais de um. Cada um recebe aviso e e-mail. Só aparecem pessoas da equipe da lista."],
         ["Seguidores", "Quem acompanha sem executar: recebe avisos de status e comentários, mas não o aviso de prazo."],
         ["Prioridade", "Baixa, Média, Alta ou Urgente. Muda a cor da borda do cartão; Alta e Urgente ganham bandeira."],
-        ["Início e Término", "Término é o prazo: sem ele nada vai para a Google Agenda; no dia, os responsáveis recebem o aviso \"Vence hoje\". A hora é opcional."],
+        ["Início e Término", "Término é o prazo: sem ele a tarefa não entra na Agenda nem no calendário assinado (.ics); no dia, os responsáveis recebem o aviso \"Vence hoje\". A hora é opcional."],
         ["Recorrência", "Repete a tarefa: uma cópia nova nasce a cada período, contado a partir do término (às 7h). Subtarefas não vão junto. Para parar, escolha \"Não repete\" na tarefa mais recente."],
         ["Cliente", "Liga a tarefa a um cliente do escritório (busca por nome, CNPJ/CPF ou cidade). O ícone ao lado abre a ficha do cliente."],
         ["Etiquetas, Pontos, Campos personalizados", "Marcações livres da lista."],
@@ -158,11 +158,11 @@ const BASE: TopicoAjuda[] = [
   {
     id: "agenda",
     grupo: DIA,
-    titulo: "Agenda e Google Agenda",
+    titulo: "Agenda e calendário no celular",
     blocos: [
       { tipo: "p", texto: "**Agenda** (barra lateral): tarefas e subtarefas com data, em todas as listas que você vê. Escolha uma pessoa, várias ou uma equipe na lateral. Subtarefas aparecem com ↳. Para mudar a data, abra a tarefa." },
-      { tipo: "p", texto: "**Google Agenda** (menu da sua foto): **Conectar**. Vão para a sua agenda as tarefas com prazo em que você é responsável ou seguidor; evento criado no Google vira tarefa no seu Meu Quadro. Desconectar tira as tarefas do sistema da sua agenda." },
-      { tipo: "dica", texto: "Se a autorização do Google expirar, aparece um aviso vermelho no Meu Espaço com **Conectar de novo**." },
+      { tipo: "p", texto: "**No celular ou no Outlook:** o gestor da lista abre **Configurar › Assinar calendário** e copia o link .ics. No Google Agenda: Outras agendas › **De URL**; no Outlook: Adicionar calendário › **Da Internet**. Entram as tarefas da lista com prazo e ainda não concluídas; o app de calendário atualiza sozinho de tempos em tempos (pode levar algumas horas)." },
+      { tipo: "dica", texto: "Quem tem o link vê as tarefas da lista. Se ele vazar, o gestor clica em **Regenerar** e o link antigo para de funcionar." },
     ],
   },
   {
@@ -288,8 +288,8 @@ export const PERGUNTAS_GESTAO: TopicoAjuda[] = [
   { id: "faq-salvar", grupo: "Perguntas", titulo: "Mudei a tarefa e não salvou. O que aconteceu?", blocos: [
     { tipo: "p", texto: "Clique em **Salvar** (ou Ctrl+Enter) antes de fechar. Só o **Status** grava sozinho." },
   ] },
-  { id: "faq-agenda", grupo: "Perguntas", titulo: "A tarefa não aparece na minha Google Agenda.", blocos: [
-    { tipo: "p", texto: "Precisa ter **Término** (prazo), você precisa ser responsável ou seguidor, e o Google precisa estar conectado (menu da sua foto). Tarefa concluída sai da agenda." },
+  { id: "faq-agenda", grupo: "Perguntas", titulo: "A tarefa não aparece no calendário do celular.", blocos: [
+    { tipo: "p", texto: "Precisa ter **Término** (prazo) e não estar concluída. O Google e o Outlook só buscam o calendário assinado de tempos em tempos: a mudança pode levar algumas horas para aparecer." },
   ] },
   { id: "faq-concluir", grupo: "Perguntas", titulo: "Não consigo mover a tarefa para uma coluna.", blocos: [
     { tipo: "p", texto: "A coluna pode exigir **checklist todo marcado** ou **um anexo**, ou a tarefa depende de outra que ainda não foi concluída. A janela mostra o que falta." },

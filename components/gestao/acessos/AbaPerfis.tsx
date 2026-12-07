@@ -69,15 +69,15 @@ export default function AbaPerfis({ d }: { d: DadosAcessos }) {
 
       {!sel ? (
         <div className="rounded-lg border border-dashed border-gray-200 p-6 text-center text-sm text-gray-400">
-          Um perfil reúne as equipes (com o papel em cada uma) e as unidades de uma função — por exemplo, &quot;Técnico
-          Teresópolis&quot;. Na aba Por pessoa, quem chega recebe o perfil em 1 clique.
+          Um perfil reúne as equipes (com o papel em cada uma) de uma função — por exemplo, &quot;Departamento
+          Fiscal&quot;. Na aba Por pessoa, quem chega recebe o perfil em 1 clique.
         </div>
       ) : (
         <div className="space-y-3">
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="block text-xs text-gray-600">
               Nome do perfil
-              <input value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} placeholder="Ex.: Técnico Teresópolis" className={`${inputCls} mt-1 w-full`} />
+              <input value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} placeholder="Ex.: Departamento Fiscal" className={`${inputCls} mt-1 w-full`} />
             </label>
             <label className="block text-xs text-gray-600">
               Descrição (opcional)
@@ -102,7 +102,7 @@ export default function AbaPerfis({ d }: { d: DadosAcessos }) {
               ))}
               <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-gray-300 p-2">
                 <select value={equipeNova} onChange={(e) => setEquipeNova(e.target.value)} className={`${inputCls} min-w-[12rem] flex-1`} aria-label="Equipe">
-                  <option value="">{naoUsadas.length ? "Acrescentar equipe…" : "Todas as equipes ativas já estão no perfil"}</option>
+                  <option value="">{naoUsadas.length ? "Acrescentar equipe…" : d.equipes.some((e) => e.ativo) ? "Todas as equipes ativas já estão no perfil" : "Nenhuma equipe criada ainda (aba Equipes)"}</option>
                   {naoUsadas.map((e) => (
                     <option key={e.id} value={e.id}>{e.nome}</option>
                   ))}
@@ -114,6 +114,8 @@ export default function AbaPerfis({ d }: { d: DadosAcessos }) {
             </div>
           </div>
 
+          {/* Painel Contábil: sem unidades cadastradas (hoje não usa), o bloco some e o perfil não mexe nas unidades. */}
+          {unidades.length > 0 && (
           <div className="rounded-lg border border-gray-100 p-2">
             <p className="mb-1 text-xs font-semibold text-gray-700">Unidades</p>
             <div className="flex flex-wrap gap-3 text-xs text-gray-700">
@@ -139,10 +141,11 @@ export default function AbaPerfis({ d }: { d: DadosAcessos }) {
               </div>
             )}
           </div>
+          )}
 
           <div className="rounded-lg border border-gray-100 p-2">
             <p className="mb-1 text-xs font-semibold text-gray-700">Sugerir para quem tem o cargo ou a função</p>
-            <MultiChipInput value={form.cargos} onChange={(v) => setForm({ ...form, cargos: v })} placeholder="Ex.: Técnico de Segurança" sugestoes={cargosConhecidos} />
+            <MultiChipInput value={form.cargos} onChange={(v) => setForm({ ...form, cargos: v })} placeholder="Ex.: Assistente fiscal" sugestoes={cargosConhecidos} />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

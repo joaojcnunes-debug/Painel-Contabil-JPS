@@ -8,7 +8,7 @@ import { normalizarTexto } from "@/lib/busca/texto";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { faltando, perguntaVisivel, ordemExibicao, preencherComUsuario, preenchidaPeloLogin, type PerguntaBase, type UsuarioForm } from "@/lib/gestao/formularios";
 
-const MAX_ANEXO = 50 * 1024 * 1024; // = MAX_BYTES_ANEXO_FORM (limite de upload do Storage no JCN)
+const MAX_ANEXO = 50 * 1024 * 1024; // = MAX_BYTES_ANEXO_FORM (limite de upload do Storage)
 const MAX_ARQUIVOS = 10; // = MAX_ANEXOS_FORM da rota /api/gestao/form/anexo
 
 const PRIORIDADES = [
@@ -37,7 +37,7 @@ interface FormDef {
 const respostasIniciais = (d: FormDef) =>
   preencherComUsuario(d.perguntas, d.perguntas.map((p) => (p.tipo === "multipla" ? [] : "")), d.usuario ?? null);
 
-// Rota Next same-origin (porta a Edge Function gestao-form-submit p/ a .107).
+// Rota Next same-origin (Etapa 6: substitui a Edge Function gestao-form-submit).
 const ENDPOINT = "/api/gestao/form";
 const HEADERS = { "Content-Type": "application/json" };
 
@@ -516,14 +516,14 @@ export default function FormularioPublico({ token, embutido = false, onEnviado }
       {/* 0.3.252 (do Painel): era max-w-lg (512 px) e as caixas de múltipla escolha ficavam espremidas. */}
       <div className="mx-auto max-w-3xl">
         <div className="mb-5 text-center">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#1C200C] to-[#4A5326] text-2xl">🛡️</div>
-          <p className="mt-2 text-sm font-semibold text-[#00432F]">Chabra · Gestão</p>
+          <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#1C200C] to-[#4A5326] text-2xl">📋</div>
+          <p className="mt-2 text-sm font-semibold text-[#00432F]">JSP Contabilidade · Gestão</p>
         </div>
 
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           {conteudo}
         </div>
-        <p className="mt-4 text-center text-xs text-gray-400">Painel Contábil · Chabra</p>
+        <p className="mt-4 text-center text-xs text-gray-400">Painel Contábil · JSP Contabilidade</p>
       </div>
     </div>
   );

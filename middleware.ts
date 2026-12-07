@@ -13,7 +13,12 @@ import { NextResponse, type NextRequest } from "next/server";
 // é bloqueado no layout e redirecionado pra /login. Aceito.
 
 // /api/mcp não usa cookie: autentica pelo token "Bearer pc_..." (lib/ia/contexto.ts).
-const PUBLIC_PATHS = ["/login", "/esqueci-senha", "/redefinir-senha", "/api/mcp"];
+// Gestão (Etapa 6): formulário público /f/<token> e suas rotas, e o feed .ics da agenda — quem abre pode não
+// ter conta; cada rota confere o token do formulário/quadro no banco.
+const PUBLIC_PATHS = [
+  "/login", "/esqueci-senha", "/redefinir-senha", "/api/mcp",
+  "/f/", "/api/gestao/form", "/api/gestao/ics",
+];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

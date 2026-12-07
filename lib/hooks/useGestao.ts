@@ -2346,37 +2346,30 @@ export async function urlAssinadaAnexo(path: string): Promise<string | null> {
   return data?.signedUrl ?? null;
 }
 
-/** Chama a Edge Function de IA (Groq). Lança em caso de erro. v0.3.925: "checklist" (não repete os existentes). */
 /**
- * 0.3.275: com status de erro, o functions.invoke só diz "non-2xx". A Edge Function gestao-ia manda a recusa escrita
- * para a pessoa no corpo ({ error, codigo: "mensagem_usuario" }); aqui ela vira um erro que o mensagemErro mostra como está.
+ * IA da Gestão (Painel Contábil, Etapa 6): rota /api/ia/tarefa com o Claude (no JCN, Edge Function gestao-ia com Groq).
+ * A recusa já vem escrita para a pessoa ({ error, codigo: "mensagem_usuario" }) e vira um erro que o mensagemErro
+ * mostra como está.
  */
-async function erroDaFuncaoIa(error: unknown): Promise<unknown> {
-  const ctx = (error as { context?: { json?: () => Promise<unknown> } } | null)?.context;
-  if (!ctx?.json) return error;
-  const corpo = (await ctx.json().catch(() => null)) as { error?: string; codigo?: string } | null;
-  if (!corpo?.error) return error;
-  return Object.assign(new Error(corpo.error), { code: corpo.codigo });
+async function chamarIaGestao<T>(body: Record<string, unknown>): Promise<T | undefined> {
+  const r = await fetch("/api/ia/tarefa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = (await r.json().catch(() => null)) as { error?: string; codigo?: string; data?: T } | null;
+  if (!r.ok || d?.error) {
+    throw Object.assign(new Error(d?.error ?? `A IA não respondeu (erro ${r.status}).`), { code: d?.codigo ?? "mensagem_usuario" });
+  }
+  return d?.data;
 }
 
+/** Subtarefas, descrição ou checklist sugeridos pela IA (o checklist não repete os existentes). Lança em caso de erro. */
 export async function gerarIaGestao(body: { acao: "subtarefas" | "descricao" | "checklist"; titulo: string; descricao?: string; existentes?: string[] }) {
-  const sb = createSupabaseBrowserClient();
-  const { data, error } = await sb.functions.invoke("gestao-ia", { body });
-  if (error) throw await erroDaFuncaoIa(error);
-  const d = data as { error?: string; data?: { subtarefas?: string[]; descricao?: string; checklist?: string[] } };
-  if (d?.error) throw new Error(d.error);
-  return d?.data ?? {};
+  return (await chamarIaGestao<{ subtarefas?: string[]; descricao?: string; checklist?: string[] }>(body)) ?? {};
 }
 
-/** 0.3.275 (= Painel 0.3.925): resumo dos comentários pela IA. A Edge Function lê os comentários com o login da pessoa. */
+/** Resumo dos comentários pela IA. O servidor lê os comentários com o login da pessoa (RLS). */
 export async function resumirComentariosIa(idTarefa: string) {
-  const sb = createSupabaseBrowserClient();
-  const { data, error } = await sb.functions.invoke("gestao-ia", { body: { acao: "resumo", id_tarefa: idTarefa } });
-  if (error) throw await erroDaFuncaoIa(error);
-  const d = data as { error?: string; data?: { resumo: ResumoIa; usados: number; total: number } };
-  if (d?.error) throw new Error(d.error);
-  if (!d?.data?.resumo) throw new Error("A IA não devolveu o resumo.");
-  return d.data;
+  const d = await chamarIaGestao<{ resumo: ResumoIa; usados: number; total: number }>({ acao: "resumo", id_tarefa: idTarefa });
+  if (!d?.resumo) throw new Error("A IA não devolveu o resumo.");
+  return d;
 }
 
 export interface ResponsavelSugerido { email: string; nome: string; tarefas: number }

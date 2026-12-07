@@ -482,7 +482,7 @@ export default function AutomacoesManagerModal({
                     {condAberta === chave && (
                       <div className="mt-2 space-y-1 pl-7">
                         <p className="text-[11px] text-gray-500">{x.alvo === "subtarefas"
-                          ? "Testado em cada subtarefa: ela só entra se a condição casar (ex.: Nome da subtarefa contém PGR). As condições do cartão também valem."
+                          ? "Testado em cada subtarefa: ela só entra se a condição casar (ex.: Nome da subtarefa contém DCTF). As condições do cartão também valem."
                           : "Só executa esta ação se… (as outras ações seguem normalmente). Para um “senão”, crie outra ação com a condição oposta."}</p>
                         <AutomacaoCondicaoBuilder key={chave} condicao={x.condicao ?? {}} statuses={statuses} campos={campos} quadros={quadros}
                           etiquetas={etiquetas} disabled={!podeEditar} subtarefa={x.alvo === "subtarefas" || ehGatilhoSubtarefa(a.gatilho)}

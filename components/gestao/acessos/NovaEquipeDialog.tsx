@@ -106,7 +106,7 @@ export default function NovaEquipeDialog({
           <div className="space-y-2">
             <label className="block text-sm text-gray-700">
               Nome da equipe
-              <input autoFocus value={nome} onChange={(e) => setNome(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && nomeOk) setPasso(1); }} placeholder="Ex.: Técnicos Teresópolis" className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-marca-primary focus:outline-none" />
+              <input autoFocus value={nome} onChange={(e) => setNome(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && nomeOk) setPasso(1); }} placeholder="Ex.: Departamento Pessoal" className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-marca-primary focus:outline-none" />
             </label>
             {nome.trim().length >= 2 && !nomeOk && <p className="text-xs text-amber-700">Já existe uma equipe com esse nome.</p>}
             <p className="text-xs text-gray-500">Uma equipe junta pessoas que trabalham nos mesmos lugares. Quem entra na equipe ganha o acesso dela.</p>

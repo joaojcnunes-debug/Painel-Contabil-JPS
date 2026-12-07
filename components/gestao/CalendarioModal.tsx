@@ -17,7 +17,7 @@ export default function CalendarioModal({
   const definir = useDefinirIcsToken();
   const token = quadro.ics_token;
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  // .ics same-origin (porta gestao-ics p/ a .107). Precisa de CF Access bypass em /api/gestao/*.
+  // .ics same-origin (Etapa 6: substitui a Edge Function gestao-ics). Rota pública no middleware, guardada pelo token.
   const link = token ? `${origin}/api/gestao/ics?token=${token}` : "";
 
   async function copiar() {
