@@ -2224,11 +2224,13 @@ export function useRestaurarLixeira() {
       const sb = createSupabaseBrowserClient();
       const { data, error } = await sb.rpc("gestao_lixeira_restaurar" as never, { p_id: id } as never);
       if (error) throw error;
-      return data as unknown as { tipo: "tarefa" | "quadro"; id_item: string; id_quadro: string; titulo: string; tarefas: number };
+      return data as unknown as { tipo: "tarefa" | "quadro"; id_item: string; id_quadro: string; titulo: string; tarefas: number; em_restaurados?: boolean };
     },
     onSuccess: (r) => {
       qc.invalidateQueries({ queryKey: ["gestao-lixeira"] });
       if (r.tipo === "quadro") qc.invalidateQueries({ queryKey: ["gestao-quadros"] });
+      // Banco 42: a lista pode ter voltado no espaço "Restaurados", criado na hora — a barra precisa ver o espaço novo.
+      if (r.em_restaurados) qc.invalidateQueries({ queryKey: ["gestao-espacos"] });
       refazerListasDeTarefas(qc);
     },
     onError: (e) => {

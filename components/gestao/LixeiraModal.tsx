@@ -65,7 +65,7 @@ export default function LixeiraModal({
           (t) => (
             <span className="flex items-center gap-2">
               {r.tipo === "quadro"
-                ? `Lista "${r.titulo}" restaurada${(r as { em_restaurados?: boolean }).em_restaurados ? ' no espaço "Restaurados" (o espaço dela foi excluído)' : ""}`
+                ? `Lista "${r.titulo}" restaurada${r.em_restaurados ? ' no espaço "Restaurados" (o espaço dela foi excluído)' : ""}`
                 : `"${r.titulo}" restaurada`}
               <button type="button" className="rounded bg-marca-primary px-2 py-0.5 text-xs font-semibold text-white"
                 onClick={() => { toast.dismiss(t.id); onAbrirQuadro(r.id_quadro); onClose(); }}>
